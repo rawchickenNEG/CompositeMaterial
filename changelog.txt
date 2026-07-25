@@ -1,4 +1,7 @@
 Composite Material 1.20.1 Changelog
+ - 1.3.1
+    Fix Duplilichanted Book result stack size issue.
+    Remove reinforced primitive sword client message.
  - 1.3.0
     Add new ability for Etherite Anvil.
     Add anvil break items tag for Primitive and Vanitatium gears, item in this tag are always damage anvil block.

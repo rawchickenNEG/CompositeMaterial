@@ -17,7 +17,9 @@ public class DuplichantedBook extends MagicItems {
     @Override
     public ItemStack resultItem(ItemStack item){
         if(item.is(Items.ENCHANTED_BOOK)){
-            return item;
+            ItemStack result = item.copy();
+            result.setCount(1);
+            return result;
         }
         return ItemStack.EMPTY;
     }

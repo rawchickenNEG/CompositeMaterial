@@ -633,7 +633,7 @@ public class AttackEvents {
                         if(list.size() < newList.size()){
                             source.level().playSound(null, source.getOnPos(), SoundEvents.BEACON_ACTIVATE, SoundSource.NEUTRAL, 1, 1);
                         }
-                        if(source instanceof Player player) player.displayClientMessage(Component.literal(newList.toString()), true);
+                        //if(source instanceof Player player) player.displayClientMessage(Component.literal(newList.toString()), true);
                         weapon.getOrCreateTag().put("PrimitiveAddition", newList);
                     }
                 }
