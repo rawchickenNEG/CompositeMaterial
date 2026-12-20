@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "composite_material:block/sculk_infuser_bottom",
+    "side": "composite_material:block/sculk_infuser_side",
+    "top": "composite_material:block/sculk_infuser_top"
+  }
+}

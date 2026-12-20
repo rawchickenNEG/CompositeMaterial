@@ -5,10 +5,13 @@ import io.github.rcneg.compositematerial.common.config.Config;
 import io.github.rcneg.compositematerial.common.entities.Battlay;
 import io.github.rcneg.compositematerial.common.entities.DungeonZombie;
 import io.github.rcneg.compositematerial.common.helper.EntityHelper;
+import io.github.rcneg.compositematerial.common.init.AttributeRegistry;
 import io.github.rcneg.compositematerial.common.init.ItemRegistry;
 import io.github.rcneg.compositematerial.common.init.NetworkRegistry;
+import io.github.rcneg.compositematerial.common.items.totems.TotemItems;
 import io.github.rcneg.compositematerial.common.tags.ModTags;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
@@ -17,12 +20,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.monster.piglin.PiglinBrute;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
@@ -51,11 +53,12 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Mod.EventBusSubscriber
 public class AttackEvents {
+    private static final Set<UUID> VANITATIUM_PROTECTING = new HashSet<>();
+
     @SubscribeEvent
     public static void onPlayerLeftClickEntity(AttackEntityEvent event) {
         //锈铜中毒
@@ -118,22 +121,19 @@ public class AttackEvents {
         LivingEntity entity = event.getEntity();
         Level level = event.getEntity().level();
         if (!level.isClientSide() && event.getSource().getEntity() instanceof LivingEntity source) {
-            ItemStack weapon = source.getMainHandItem();
-            //回响工具增伤
-            if (weapon.is(ModTags.ECHOIUM_TOOLS) && entity.getArmorValue() > 0){
-                float d0 = (float)(entity.getArmorValue() * Config.ECHOIUM_EXTRA_DAMAGE.get()) / 100;
-                float d1 = Config.ECHOIUM_EXTRA_LIMIT.get() != 0 ? Math.min(d0, Config.ECHOIUM_EXTRA_LIMIT.get()) : d0;
-                d1 = EntityHelper.getPlayerAttackStrengthAndPlaySound(source, d1, SoundEvents.WARDEN_ATTACK_IMPACT);
-                event.setAmount(event.getAmount() + d1);
-                /*
-                //测伤害的
-                if (source instanceof Player player){
-                    player.displayClientMessage(Component.literal(String.valueOf(event.getAmount())), true);
-                }
-
-                 */
-
-
+            //重甲反制增伤
+            double armorCounterValue = EntityHelper.getAttributeValue(source, AttributeRegistry.ARMOR_COUNTER.get());
+            if (armorCounterValue != 0){
+                float d0 = (float) (entity.getArmorValue() * armorCounterValue);
+                d0 = EntityHelper.getPlayerAttackStrengthAndPlaySound(source, d0, SoundEvents.WARDEN_ATTACK_IMPACT);
+                event.setAmount(event.getAmount() + d0);
+            }
+            //垂死审判增伤
+            double dyingSmiteValue = EntityHelper.getAttributeValue(source, AttributeRegistry.DYING_SMITE.get());
+            if (dyingSmiteValue != 0){
+                float d0 = (float) ((entity.getMaxHealth() - entity.getHealth()) * dyingSmiteValue);
+                d0 = EntityHelper.getPlayerAttackStrengthAndPlaySound(source, d0, SoundEvents.FIRE_EXTINGUISH);
+                event.setAmount(event.getAmount() + d0);
             }
         }
     }
@@ -142,238 +142,236 @@ public class AttackEvents {
     public static void onLivingHurt(LivingHurtEvent event){
         LivingEntity entity = event.getEntity();
         Level level = event.getEntity().level();
-        if (!level.isClientSide() && event.getSource().getDirectEntity() instanceof LivingEntity source) {
-            ItemStack weapon = source.getMainHandItem();
-            //唱片斧重创监守者
-            if (weapon.is(ItemRegistry.DISC_AXE.get()) && entity instanceof Warden){
-                event.setAmount(event.getAmount() * (float)(Config.DISC_AXE_BASE.get() / 100));
-            }
-            //以太工具增伤
-            if (weapon.is(ModTags.ETHERITE_TOOLS)){
-                float d0 = (entity.getMaxHealth() - entity.getHealth()) * Config.ETHERITE_EXTRA_DAMAGE.get() / 100;
-                float d1 = Config.ETHERITE_EXTRA_LIMIT.get() != 0 ? Math.min(d0, Config.ETHERITE_EXTRA_LIMIT.get()) : d0;
-                d1 = EntityHelper.getPlayerAttackStrengthAndPlaySound(source, d1, SoundEvents.FIRE_EXTINGUISH);
-                event.setAmount(event.getAmount() + d1);
-            }
-            //幻灭工具增伤
-            if (weapon.getTag()!= null && weapon.getTag().getBoolean("CMVanitas")){
-                boolean flag = true;
-                for(EquipmentSlot slot : EquipmentSlot.values()){
-                    ItemStack item = source.getItemBySlot(slot);
-                    if (item.isEnchanted()){
-                        flag = false;
+
+        if (!level.isClientSide()){
+            //悦灵图腾
+            //受击
+            if(entity instanceof Player player){
+                ItemStack totemStack = ItemStack.EMPTY;
+                for (InteractionHand hand : InteractionHand.values()) {
+                    ItemStack item = player.getItemInHand(hand);
+                    if (item.is(ItemRegistry.ALLAY_TOTEM.get())) {
+                        totemStack = item;
+                        break;
                     }
                 }
-                if (!source.getActiveEffects().isEmpty()){
-                    flag = false;
+                if (!totemStack.isEmpty()){
+                    totemStack.hurtAndBreak(1, player, (p_40665_) -> {
+                        p_40665_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
+                    });
                 }
-                if (flag) {
-                    float d0 = entity.getMaxHealth() * Config.VANITAS_EXTRA_DAMAGE.get() / 100;
-                    float d1 = Config.VANITAS_EXTRA_LIMIT.get() != 0 ? Math.min(d0, Config.VANITAS_EXTRA_LIMIT.get()) : d0;
-                    event.setAmount(event.getAmount() + d1);
-                } else {
-                    if (source instanceof Player player){
+            }
+            //攻击
+            if(event.getSource().getEntity() instanceof Player player){
+                ItemStack totemStack = ItemStack.EMPTY;
+                for (InteractionHand hand : InteractionHand.values()) {
+                    ItemStack item = player.getItemInHand(hand);
+                    if (item.is(ItemRegistry.ALLAY_TOTEM.get())) {
+                        totemStack = item;
+                        break;
+                    }
+                }
+                if (!totemStack.isEmpty()){
+                    totemStack.hurtAndBreak(1, player, (p_40665_) -> {
+                        p_40665_.broadcastBreakEvent(EquipmentSlot.MAINHAND);
+                    });
+                }
+            }
+            //爆炸伤害减免
+            if(event.getSource().is(DamageTypeTags.IS_EXPLOSION)){
+                double value = EntityHelper.getAttributeValue(entity, AttributeRegistry.EXPLOSION_RESISTANCE.get());
+                event.setAmount(event.getAmount() * (float)(2.0 - value));
+            }
+            //弹射物伤害减免
+            if(event.getSource().is(DamageTypeTags.IS_PROJECTILE) || event.getSource().getDirectEntity() instanceof Projectile){
+                double value = EntityHelper.getAttributeValue(entity, AttributeRegistry.PROJECTILE_RESISTANCE.get());
+                event.setAmount(event.getAmount() * (float)(2.0 - value));
+            }
+            //魔法伤害减免（紫晶0.15，幻灭0.2）
+            if(event.getSource().is(DamageTypeTags.WITCH_RESISTANT_TO)){
+                double value = EntityHelper.getAttributeValue(entity, AttributeRegistry.MAGIC_RESISTANCE.get());
+                event.setAmount(event.getAmount() * (float)(2.0 - value));
+            }
+            //直接伤害减免（荒古0.2）
+            if(event.getSource().getDirectEntity() instanceof LivingEntity){
+                double value = EntityHelper.getAttributeValue(entity, AttributeRegistry.MELEE_RESISTANCE.get());
+                event.setAmount(event.getAmount() * (float)(2.0 - value));
+            }
+            //伤害规避
+            if(!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)){
+                double value = EntityHelper.getAttributeValue(entity, AttributeRegistry.EVADE_CHANCE.get());
+                if(entity.getRandom().nextFloat() < value * 0.01F){
+                    level.playSound((Player)null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, entity.getSoundSource(), 0.5F, entity.getVoicePitch());
+                    event.setCanceled(true);
+                }
+                if(EntityHelper.isVanitasActive(entity)){
+                    float i = 1.0F;
+                    for(EquipmentSlot slot : EquipmentSlot.values()){
+                        if(!slot.isArmor()) continue;
+                        ItemStack armor = entity.getItemBySlot(slot);
+                        CompoundTag tag = armor.getTag();
+                        if(tag != null && tag.contains("CMVanitas")){
+                            float reducedP = (float)(100 - Config.VANITAS_EXTRA_REDUCE.get());
+                            if(event.getSource().getEntity() instanceof LivingEntity source){
+                                float magicLevel = EntityHelper.getTotalMagicLevel(source);
+                                reducedP = (float)Math.max(0, reducedP - magicLevel * Config.VANITAS_REDUCE_GROWN.get());
+                            }
+                            i *= reducedP / 100.0F;
+                        }
+                    }
+                    event.setAmount(event.getAmount() * i);
+                    if (event.getSource().getEntity() instanceof Player player && !EntityHelper.isVanitasActive(player)){
+                        player.displayClientMessage(Component.translatable("message.composite_material.vanitas_2"), true);
+                    }
+                }
+            }
+            if (event.getSource().getDirectEntity() instanceof LivingEntity source) {
+                ItemStack weapon = source.getMainHandItem();
+                //唱片斧重创监守者
+                if (weapon.is(ItemRegistry.DISC_AXE.get()) && entity instanceof Warden){
+                    event.setAmount(event.getAmount() * (float)(Config.DISC_AXE_BASE.get() / 100));
+                }
+                //幻灭工具增伤
+                if (weapon.getTag()!= null && weapon.getTag().getBoolean("CMVanitas")){
+                    if (EntityHelper.isVanitasSetActive(source)) {
+                        float percentage = (float)((Config.VANITAS_EXTRA_DAMAGE.get() + Config.VANITAS_DAMAGE_GROWN.get() * EntityHelper.getTotalMagicLevel(entity)) / 100);
+                        float d0 = entity.getMaxHealth() * percentage;
+                        event.setAmount(event.getAmount() + d0);
+                    }
+                    if (source instanceof Player player && !EntityHelper.isVanitasActive(player)){
                         player.displayClientMessage(Component.translatable("message.composite_material.vanitas_1"), true);
                     }
                 }
-            }
-            //荒古工具增伤
-            if (weapon.is(ModTags.PRIMITIVE_TOOLS)){
-                float d0 = source.getHealth() * Config.PRIMITIVE_EXTRA_DAMAGE.get() / 100;
-                d0 = EntityHelper.getPlayerAttackStrengthAndPlaySound(source, d0, SoundEvents.PLAYER_ATTACK_CRIT);
-                event.setAmount(event.getAmount() + d0);
-            }
-            //地牢钢锤/唱片锤增伤
-            if (weapon.is(ItemRegistry.DUNGEON_HAMMER.get()) || weapon.is(ItemRegistry.DISC_PICKAXE_TRIAL.get())){
-                float h = (float) (source.fallDistance * Config.DUNGEON_HAMMER_MULTI.get());
-                event.setAmount(event.getAmount() + h);
-                if (source instanceof Player player1){
-                    player1.displayClientMessage(Component.literal(String.valueOf((float)Math.round(h * 10) / 10)), true);
+                //活力强袭增伤
+                double vitalStrikeValue = EntityHelper.getAttributeValue(source, AttributeRegistry.VITAL_STRIKE.get());
+                if (vitalStrikeValue != 0){
+                    float d0 = (float) (source.getHealth() * vitalStrikeValue);
+                    d0 = EntityHelper.getPlayerAttackStrengthAndPlaySound(source, d0, SoundEvents.PLAYER_ATTACK_CRIT);
+                    event.setAmount(event.getAmount() + d0);
                 }
-                if (weapon.is(ItemRegistry.DUNGEON_HAMMER.get())){
-                    source.resetFallDistance();
+                //生命汲取吸血
+                double lifeDrainValue = EntityHelper.getAttributeValue(source, AttributeRegistry.LIFE_DRAIN.get());
+                if (lifeDrainValue != 0){
+                    float d0 = (float) (event.getAmount() * lifeDrainValue);
+                    EntityHelper.getPlayerAttackStrengthAndPlaySound(source, d0, SoundEvents.PHANTOM_BITE);
+                    source.heal(d0);
                 }
-            }
-            //悦灵工具群伤
-            if (weapon.is(ModTags.ALLAY_STEEL_TOOLS)) {
-                if (Config.ALLAY_ATTACK_SPEC.get()) {
-                    if(!level.isClientSide()){
-                        final Vec3 center = EntityHelper.getVec3(entity);
-                        AABB aabb = new AABB(center, center).inflate(Config.ALLAY_ATTACK_RANGE.get());
-                        List<LivingEntity> entities = entity.level().getEntitiesOfClass(LivingEntity.class, aabb, e -> e != entity && e.isAlive() && e.getType() == entity.getType());
-                        if(!event.getSource().is(DamageTypes.INDIRECT_MAGIC)){
-                            for (LivingEntity target : entities) {
-                                if(weapon.is(ItemRegistry.ALLAY_STEEL_SWORD_REINFORCED.get())){
-                                    entity.invulnerableTime = 0;
-                                    entity.hurt(level.damageSources().indirectMagic(source, source), event.getAmount());
-                                }else{
-                                    target.invulnerableTime = 0;
-                                    target.hurt(level.damageSources().indirectMagic(source, source), event.getAmount());
+                //地牢钢锤/唱片锤增伤
+                if (weapon.is(ItemRegistry.DUNGEON_HAMMER.get()) || weapon.is(ItemRegistry.DISC_PICKAXE_TRIAL.get())){
+                    float h = (float) (source.fallDistance * Config.DUNGEON_HAMMER_MULTI.get());
+                    event.setAmount(event.getAmount() + h);
+                    if (source instanceof Player player1){
+                        player1.displayClientMessage(Component.literal(String.valueOf((float)Math.round(h * 10) / 10)), true);
+                    }
+                    if (weapon.is(ItemRegistry.DUNGEON_HAMMER.get())){
+                        source.resetFallDistance();
+                    }
+                }
+                //悦灵工具群伤
+                if (weapon.is(ModTags.ALLAY_STEEL_TOOLS)) {
+                    if (Config.ALLAY_ATTACK_SPEC.get()) {
+                        if(!level.isClientSide()){
+                            final Vec3 center = EntityHelper.getVec3(entity);
+                            AABB aabb = new AABB(center, center).inflate(Config.ALLAY_ATTACK_RANGE.get());
+                            List<LivingEntity> entities = entity.level().getEntitiesOfClass(LivingEntity.class, aabb, e -> e != entity && e.isAlive() && e.getType() == entity.getType());
+                            if(!event.getSource().is(DamageTypes.INDIRECT_MAGIC)){
+                                for (LivingEntity target : entities) {
+                                    if(weapon.is(ItemRegistry.ALLAY_STEEL_SWORD_REINFORCED.get())){
+                                        entity.invulnerableTime = 0;
+                                        entity.hurt(level.damageSources().indirectMagic(source, source), event.getAmount());
+                                    }else{
+                                        target.invulnerableTime = 0;
+                                        target.hurt(level.damageSources().indirectMagic(source, source), event.getAmount());
+                                    }
+                                    weapon.hurtAndBreak(Config.ALLAY_ATTACK_DAMAGE.get() ? 1 : 0, source, (p_40665_) -> p_40665_.broadcastBreakEvent(source.getUsedItemHand()));
                                 }
-                                weapon.hurtAndBreak(Config.ALLAY_ATTACK_DAMAGE.get() ? 1 : 0, source, (p_40665_) -> p_40665_.broadcastBreakEvent(source.getUsedItemHand()));
                             }
                         }
                     }
                 }
-            }
-            //审判者降低加成
-            if (weapon.is(ItemRegistry.ETHERITE_SWORD_REINFORCED.get())) {
-                int storedDamage = weapon.getOrCreateTag().getInt("EtheriteAddition");
-                storedDamage -= (int) Math.ceil(event.getAmount());
-                storedDamage = Math.max(0, storedDamage);
-                weapon.getOrCreateTag().putInt("EtheriteAddition", storedDamage);
-            }
-            //紫晶套魔法减免
-            if(        entity.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.AMETHYST_HELMET.get())
-                    || entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.AMETHYST_CHESTPLATE.get())
-                    || entity.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.AMETHYST_LEGGINGS.get())
-                    || entity.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.AMETHYST_BOOTS.get()))
-            {
-                int res = 0;
-                if(entity.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.AMETHYST_HELMET.get())){
-                    res++;
+                //审判者降低加成
+                if (weapon.is(ItemRegistry.ETHERITE_SWORD_REINFORCED.get())) {
+                    int storedDamage = weapon.getOrCreateTag().getInt("EtheriteAddition");
+                    storedDamage -= (int) Math.ceil(event.getAmount());
+                    storedDamage = Math.max(0, storedDamage);
+                    weapon.getOrCreateTag().putInt("EtheriteAddition", storedDamage);
                 }
-                if(entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.AMETHYST_CHESTPLATE.get())){
-                    res++;
-                }
-                if(entity.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.AMETHYST_LEGGINGS.get())){
-                    res++;
-                }
-                if(entity.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.AMETHYST_BOOTS.get())){
-                    res++;
-                }
-                if(event.getSource().is(DamageTypeTags.WITCH_RESISTANT_TO)){
-                    event.setAmount(event.getAmount() * (float)(1.0 - (res * 0.15)));
-                }
-            }
-            //幻灭套魔法爆炸弹射物减免
-            if(        entity.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.VANITATIUM_HELMET.get())
-                    || entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.VANITATIUM_CHESTPLATE.get())
-                    || entity.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.VANITATIUM_LEGGINGS.get())
-                    || entity.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.VANITATIUM_BOOTS.get()))
-            {
-                int res = 0;
-                if(entity.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.VANITATIUM_HELMET.get())){
-                    res++;
-                }
-                if(entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.VANITATIUM_CHESTPLATE.get())){
-                    res++;
-                }
-                if(entity.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.VANITATIUM_LEGGINGS.get())){
-                    res++;
-                }
-                if(entity.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.VANITATIUM_BOOTS.get())){
-                    res++;
-                }
-                if(event.getSource().is(DamageTypeTags.WITCH_RESISTANT_TO) || event.getSource().is(DamageTypeTags.IS_EXPLOSION) || event.getSource().is(DamageTypeTags.IS_PROJECTILE) || event.getSource().getDirectEntity() instanceof Projectile){
-                    event.setAmount(event.getAmount() * (float)(1.0 - (res * 0.2)));
-                }
-            }
-            //荒古套直接伤害减免
-            if(        entity.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.PRIMITIVE_HELMET.get())
-                    || entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.PRIMITIVE_CHESTPLATE.get())
-                    || entity.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.PRIMITIVE_LEGGINGS.get())
-                    || entity.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.PRIMITIVE_BOOTS.get()))
-            {
-                int res = 0;
-                if(entity.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.PRIMITIVE_HELMET.get())){
-                    res++;
-                }
-                if(entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.PRIMITIVE_CHESTPLATE.get())){
-                    res++;
-                }
-                if(entity.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.PRIMITIVE_LEGGINGS.get())){
-                    res++;
-                }
-                if(entity.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.PRIMITIVE_BOOTS.get())){
-                    res++;
-                }
-                if(event.getSource().getEntity() != null){
-                    event.setAmount(event.getAmount() * (float)(1.0 - (res * 0.2)));
-                }
-            }
-            //回响套音爆伤害增加
-            if(        source.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.ECHOIUM_HELMET.get())
-                    && source.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.ECHOIUM_CHESTPLATE.get())
-                    && source.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.ECHOIUM_LEGGINGS.get())
-                    && source.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.ECHOIUM_BOOTS.get()))
-            {
-                if(event.getSource().is(DamageTypes.SONIC_BOOM)){
-                    event.setAmount(event.getAmount() * (float)(1 + (Config.ECHOIUM_ADD_BOOM.get() / 100)));
-                }
-            }
-            //地牢钢剑治疗
-            if (weapon.is(ItemRegistry.DUNGEON_SWORD.get()) || weapon.is(ItemRegistry.DUNGEON_SWORD_REINFORCED.get())){
-                float d0 = (float) (event.getAmount() * Config.DUNGEON_SWORD_HEAL.get() / 100);
-                EntityHelper.getPlayerAttackStrengthAndPlaySound(source, d0, SoundEvents.PHANTOM_BITE);
-                source.heal(d0);
-            }
-
-            if(source instanceof Player player){
-                AABB aabb = player.getBoundingBox().inflate(35);
-                List<Battlay> battlays = entity.level().getEntitiesOfClass(Battlay.class, aabb, e -> e.isAlive());
-                for (Battlay b : battlays) {
-                    if (b.getOwner() != null && b.getOwner().is(player) && b.canAttack(entity)) {
-                        b.setTarget(entity);
-                        b.setAggressive(true);
+                //回响套音爆伤害增加
+                if(        source.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.ECHOIUM_HELMET.get())
+                        && source.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.ECHOIUM_CHESTPLATE.get())
+                        && source.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.ECHOIUM_LEGGINGS.get())
+                        && source.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.ECHOIUM_BOOTS.get()))
+                {
+                    if(event.getSource().is(DamageTypes.SONIC_BOOM)){
+                        event.setAmount(event.getAmount() * (float)(1 + (Config.ECHOIUM_ADD_BOOM.get() / 100)));
                     }
                 }
-                List<DungeonZombie> dungeonZombies = entity.level().getEntitiesOfClass(DungeonZombie.class, aabb, e -> e.isAlive());
-                for (DungeonZombie b : dungeonZombies) {
-                    if (b.getOwner() != null && b.getOwner().is(player) && b.canAttack(entity)) {
-                        b.setTarget(entity);
-                        b.setAggressive(true);
+
+                if(source instanceof Player player){
+                    AABB aabb = player.getBoundingBox().inflate(35);
+                    List<Battlay> battlays = entity.level().getEntitiesOfClass(Battlay.class, aabb, e -> e.isAlive());
+                    for (Battlay b : battlays) {
+                        if (b.getOwner() != null && b.getOwner().is(player) && b.canAttack(entity)) {
+                            b.setTarget(entity);
+                            b.setAggressive(true);
+                        }
+                    }
+                    List<DungeonZombie> dungeonZombies = entity.level().getEntitiesOfClass(DungeonZombie.class, aabb, e -> e.isAlive());
+                    for (DungeonZombie b : dungeonZombies) {
+                        if (b.getOwner() != null && b.getOwner().is(player) && b.canAttack(entity)) {
+                            b.setTarget(entity);
+                            b.setAggressive(true);
+                        }
                     }
                 }
-            }
 
+            }
         }
     }
     //荒古图腾
     @SubscribeEvent(priority = EventPriority.LOW)
-    public static void primitiveTotem(LivingHurtEvent event){
+    public static void primitiveTotem(LivingDamageEvent event){
         Level level = event.getEntity().level();
         if (!level.isClientSide()) {
             LivingEntity entity = event.getEntity();
             Item item = ItemRegistry.PRIMITIVE_TOTEM.get();
             boolean flag = entity.getItemInHand(InteractionHand.MAIN_HAND).is(item) || entity.getItemInHand(InteractionHand.OFF_HAND).is(item);
-            if(flag && !event.getSource().is(DamageTypes.GENERIC_KILL) && event.getAmount() >= entity.getMaxHealth() * 0.4f){
+            boolean flag2 = entity instanceof Player player && player.getInventory().hasAnyMatching(stack -> stack.is(ItemRegistry.VANITATIUM_TOTEM.get())) && player.getInventory().hasAnyMatching(stack -> stack.is(item));
+            if((flag || flag2) && !event.getSource().is(DamageTypes.GENERIC_KILL) && event.getAmount() >= entity.getMaxHealth() * 0.4f){
                 event.setAmount(entity.getMaxHealth() * Config.TOTEM_PROTECT.get() / 100);
             }
         }
     }
-    //不毁图腾
+    //图腾物品
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void etheriteTotem(LivingDeathEvent event){
+    public static void etheriteTotem(LivingDeathEvent event) {
         LivingEntity entity = event.getEntity();
         Level level = entity.level();
+
         if (level.isClientSide()) return;
-        if(event.getSource().is(DamageTypes.GENERIC_KILL)) return;
+        if (event.isCanceled()) return;
+        if (event.getSource().is(DamageTypes.GENERIC_KILL)) return;
 
         ItemStack totemStack = ItemStack.EMPTY;
+
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack item = entity.getItemInHand(hand);
-            if (item.is(ItemRegistry.ETHERITE_TOTEM.get())) {
-                totemStack = item;
+
+            if (item.isEmpty()) continue;
+
+            if (item.getItem() instanceof TotemItems totemItem) {
+                ItemStack original = item.copy();
+                ItemStack result = totemItem.getConsumedTotemItem(item, entity);
+                if (result == null || result.isEmpty()) continue;
+                entity.setItemInHand(hand, result);
+                totemStack = original;
                 break;
             }
         }
         if (totemStack.isEmpty()) return;
 
-        if (entity instanceof Player player) {
-            if (player.getCooldowns().isOnCooldown(ItemRegistry.ETHERITE_TOTEM.get())) {
-                return;
-            }
-            int cooldown = Config.TOTEM_COOLDOWN.get();
-            if (cooldown > 0) {
-                player.getCooldowns().addCooldown(ItemRegistry.ETHERITE_TOTEM.get(), cooldown);
-            }
-            player.awardStat(Stats.ITEM_USED.get(ItemRegistry.ETHERITE_TOTEM.get()), 1);
-        }
-
         if (entity instanceof ServerPlayer sp) {
-            ItemStack display = ItemRegistry.ETHERITE_TOTEM.get().getDefaultInstance();
-            NetworkRegistry.sendTotemActivate(sp, display);
+            NetworkRegistry.sendTotemActivate(sp, totemStack);
         }
 
         if (level instanceof ServerLevel serverLevel) {
@@ -394,47 +392,76 @@ public class AttackEvents {
     }
     //幻灭套
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void vanitatiumArmorsDefense(LivingDeathEvent event){
+    public static void vanitatiumArmorsDefense(LivingDeathEvent event) {
+        LivingEntity entity = event.getEntity();
+        Level level = entity.level();
+
+        if (level.isClientSide()) return;
+        if (event.isCanceled()) return;
+        if (event.getSource().is(DamageTypes.GENERIC_KILL)) return;
+
+        UUID uuid = entity.getUUID();
+
+        // 防止重复进入死亡保护事件
+        if (!VANITATIUM_PROTECTING.add(uuid)) return;
+        try {
+            boolean flag = false;
+            // 优先使用背包中的图腾
+            if (entity instanceof Player player) {
+                flag = consumeVanitatiumTotem(player);
+            }
+            // 没有可用图腾时，使幻灭装备退化
+            if (!flag) {
+                flag = consumeVanitatiumEquipment(entity);
+            }
+
+            if (!flag) return;
+
+            double x = entity.getX();
+            double y = entity.getY();
+            double z = entity.getZ();
+
+            event.setCanceled(true);
+            entity.setHealth(1.0F);
+            entity.fallDistance = 0.0F;
+            EntityHelper.randomTeleport(level, entity);
+            level.explode(entity, x, y, z, 6.0F, Level.ExplosionInteraction.NONE);
+
+        } finally {
+            VANITATIUM_PROTECTING.remove(uuid);
+        }
+    }
+
+    //死亡规避
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void undyingChangeEvent(LivingDeathEvent event){
         LivingEntity entity = event.getEntity();
         Level level = entity.level();
         if (level.isClientSide()) return;
-        if(event.getSource().is(DamageTypes.GENERIC_KILL)) return;
-
-        if(entity instanceof ServerPlayer player){
-            for(EquipmentSlot slot : EquipmentSlot.values()) {
-                ItemStack armor = entity.getItemBySlot(slot);
-                if (armor.getItem() instanceof IVanitatiumReplaceable) {
-                    if(armor.hurt(20, level.getRandom(), player)){
-                        level.explode(player, player.getX(), player.getY(), player.getZ(), 6, Level.ExplosionInteraction.NONE);
-                        EntityHelper.randomTeleport(level, player);
-                        player.setHealth(1);
-                        event.setCanceled(true);
-                        break;
-                    }
+        if(!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)){
+            double value = EntityHelper.getAttributeValue(entity, AttributeRegistry.UNDYING_CHANCE.get());
+            if(entity.getRandom().nextFloat() < value * 0.01F){
+                level.playSound((Player)null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.TOTEM_USE, entity.getSoundSource(), 1F, 1F);
+                if (level instanceof ServerLevel serverLevel) {
+                    serverLevel.sendParticles(
+                            ParticleTypes.TOTEM_OF_UNDYING,
+                            entity.getX(), entity.getY(), entity.getZ(),
+                            100, 0.0D, 0.0D, 0.0D, 1.0D
+                    );
                 }
+                entity.setHealth(1.0F);
+                event.setCanceled(true);
             }
         }
     }
+
     //回响套经验获取
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onLivingExperienceDrop(LivingExperienceDropEvent event){
+    public static void onLivingExperienceDrop(LivingExperienceDropEvent event) {
         Player source = event.getAttackingPlayer();
-        if(source == null) return;
-        int res = 0;
-        if(source.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.ECHOIUM_HELMET.get())){
-            res++;
-        }
-        if(source.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.ECHOIUM_CHESTPLATE.get())){
-            res++;
-        }
-        if(source.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.ECHOIUM_LEGGINGS.get())){
-            res++;
-        }
-        if(source.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.ECHOIUM_BOOTS.get())){
-            res++;
-        }
-        if(res != 0){
-            ExperienceOrb xpOrb = new ExperienceOrb(source.level(), source.getX(), source.getY(), source.getZ(), (int)(res * event.getDroppedExperience() * 0.5));
+        if (source != null) {
+            double value = EntityHelper.getAttributeValue(source, AttributeRegistry.EXPERIENCE_DRAIN.get());
+            ExperienceOrb xpOrb = new ExperienceOrb(source.level(), source.getX(), source.getY(), source.getZ(), (int) (value * event.getDroppedExperience()));
             source.level().addFreshEntity(xpOrb);
         }
     }
@@ -486,8 +513,6 @@ public class AttackEvents {
                 EntityHelper.addEntityDrops(event, drops, 0, 1f, 0);
             }
         }
-
-
 
         //地牢钢剑获取刷怪蛋
         if (!event.getEntity().level().isClientSide() && event.getSource().getEntity() instanceof LivingEntity living) {
@@ -620,27 +645,86 @@ public class AttackEvents {
                     weapon.getOrCreateTag().putInt("EtheriteAddition", Math.round(entity.getMaxHealth()));
                 }
                 //荒古剑强化
-                if(true) {
-                    LivingEntity target = event.getEntity();
-                    if (weapon.is(ItemRegistry.PRIMITIVE_SWORD_REINFORCED.get())) {
-                        ListTag list = weapon.getOrCreateTag().getList("PrimitiveAddition", Tag.TAG_STRING);
-                        ListTag newList = list.copy();
-                        for(MobEffect effect : target.getActiveEffectsMap().keySet()){
-                            if(!newList.contains(StringTag.valueOf(effect.getDescriptionId()))){
-                                newList.add(StringTag.valueOf(effect.getDescriptionId()));
-                            }
+                LivingEntity target = event.getEntity();
+                if (weapon.is(ItemRegistry.PRIMITIVE_SWORD_REINFORCED.get())) {
+                    ListTag list = weapon.getOrCreateTag().getList("PrimitiveAddition", Tag.TAG_STRING);
+                    ListTag newList = list.copy();
+                    for(MobEffect effect : target.getActiveEffectsMap().keySet()){
+                        if(!newList.contains(StringTag.valueOf(effect.getDescriptionId()))){
+                            newList.add(StringTag.valueOf(effect.getDescriptionId()));
                         }
-                        if(list.size() < newList.size()){
-                            source.level().playSound(null, source.getOnPos(), SoundEvents.BEACON_ACTIVATE, SoundSource.NEUTRAL, 1, 1);
-                        }
-                        //if(source instanceof Player player) player.displayClientMessage(Component.literal(newList.toString()), true);
-                        weapon.getOrCreateTag().put("PrimitiveAddition", newList);
                     }
+                    if(list.size() < newList.size()){
+                        source.level().playSound(null, source.getOnPos(), SoundEvents.BEACON_ACTIVATE, SoundSource.NEUTRAL, 1, 1);
+                    }
+                    //if(source instanceof Player player) player.displayClientMessage(Component.literal(newList.toString()), true);
+                    weapon.getOrCreateTag().put("PrimitiveAddition", newList);
                 }
             }
         }
     }
 
+    //幻灭图腾
+    private static boolean consumeVanitatiumTotem(Player player) {
+        Inventory inventory = player.getInventory();
+        if (!inventory.hasAnyMatching(stack -> stack.is(ItemRegistry.VANITATIUM_TOTEM.get()))) {
+            return false;
+        }
 
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack.isEmpty()) continue;
+            // 复材图腾
+            if (stack.getItem() instanceof TotemItems totemItem) {
+                ItemStack remainStack = totemItem.getConsumedTotemItem(stack, player);
+                if (!remainStack.isEmpty()) {
+                    inventory.setItem(i, remainStack);
+                    inventory.setChanged();
+                    player.inventoryMenu.broadcastChanges();
+                    return true;
+                }
+            }
+            // 原版图腾
+            if (stack.is(Items.TOTEM_OF_UNDYING)) {
+                stack.shrink(1);
+                inventory.setChanged();
+                player.inventoryMenu.broadcastChanges();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    //幻灭套退化
+    private static boolean consumeVanitatiumEquipment(LivingEntity entity) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack equipment = entity.getItemBySlot(slot);
+
+            if (equipment.isEmpty()) continue;
+
+            if (equipment.getItem() instanceof IVanitatiumReplaceable replaceable) {
+                ItemStack replacement = new ItemStack(replaceable.getReplaceItem());
+
+                if (replacement.isEmpty()) continue;
+
+                if (equipment.hasTag()) {
+                    replacement.setTag(equipment.getTag().copy());
+                }
+                replacement.setDamageValue(0);
+                entity.broadcastBreakEvent(slot);
+                entity.setItemSlot(slot, replacement);
+
+                CompoundTag tag = entity.getPersistentData();
+                tag.putInt("CMVanitatiumConsumedCount", tag.getInt("CMVanitatiumConsumedCount") + 1);
+
+                if (entity instanceof Player player) {
+                    player.getInventory().setChanged();
+                    player.inventoryMenu.broadcastChanges();
+                }
+                return true;
+            }
+        }
+        return false;
+    }
 
 }

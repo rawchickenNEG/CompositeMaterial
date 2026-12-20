@@ -3,6 +3,7 @@ package io.github.rcneg.compositematerial.common.items.etheritetools;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import io.github.rcneg.compositematerial.common.helper.ItemHelper;
+import io.github.rcneg.compositematerial.common.init.AttributeRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -39,6 +40,7 @@ public class EtheriteSwordReinforced extends SwordItem {
         builder.putAll(this.getDefaultAttributeModifiers(slot));
         double addition = getCount(stack);
         if (slot == EquipmentSlot.MAINHAND) {
+            builder.put(AttributeRegistry.DYING_SMITE.get(), new AttributeModifier(UUID.fromString("aac5460b-f4a5-40a1-9a34-179b1f9596ca"), "Tool modifier", (double)0.15F, AttributeModifier.Operation.ADDITION));
             builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(UUID.fromString("74901745-1135-2794-6942-994432469997"), "atk_damage", addition, AttributeModifier.Operation.ADDITION));
         }
         return builder.build();

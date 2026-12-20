@@ -1,5 +1,6 @@
 package io.github.rcneg.compositematerial.common.items.magicfoods;
 
+import io.github.rcneg.compositematerial.common.helper.EffectHelper;
 import io.github.rcneg.compositematerial.common.items.TippedItems;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -19,7 +20,8 @@ public class PrimitiveNostrum extends TippedItems {
         ItemStack itemstack = super.finishUsingItem(pStack, pLevel, livingEntity);
         List<MobEffectInstance> list = new ArrayList<>(livingEntity.getActiveEffects());
         for (MobEffectInstance ins : list) {
-            if (ins.getDuration() < 3600 && ins.getDuration() > 0 && !(ins.getEffect() == MobEffects.DAMAGE_RESISTANCE && ins.getAmplifier() > 4)){
+            if (EffectHelper.isInvincibleEffect(ins)) continue;
+            if (ins.getDuration() < 3600 && ins.getDuration() > 0){
                 livingEntity.addEffect(new MobEffectInstance(ins.getEffect(), ins.getDuration() * 2, ins.getAmplifier(), ins.isAmbient(), ins.isVisible()));
                 continue;
             }

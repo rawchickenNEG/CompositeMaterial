@@ -14,10 +14,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraftforge.items.ItemHandlerHelper;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,42 +45,57 @@ public abstract class ItemStackMixin {
             require = 0
     )
     private void cm$handleVanitatiumArmor(int amount, RandomSource random, ServerPlayer player, CallbackInfoReturnable<Boolean> cir) {
-        ItemStack self = (ItemStack)(Object)this;
-        //少量耐久损失不破坏装备
-        if (cm$hasEtheriteUnbreakableTag() || (self.getItem() instanceof IVanitatiumReplaceable && amount < 20)) {
+        ItemStack self = (ItemStack) (Object) this;
+        // 少量耐久损失不破坏装备
+        if (cm$hasEtheriteUnbreakableTag()
+                || (self.getItem() instanceof IVanitatiumReplaceable && amount < 20)) {
+
             self.setDamageValue(0);
             cir.setReturnValue(false);
             return;
         }
-        //破坏并替换装备
-        if (self.getItem() instanceof IVanitatiumReplaceable replaceable) {
-            EquipmentSlot slot = EquipmentSlot.MAINHAND;
-            if (self.getItem() instanceof ArmorItem armorItem) {
-                EquipmentSlot armorSlot = armorItem.getEquipmentSlot();
-                if (player.getItemBySlot(armorSlot) == self) {
-                    slot = armorSlot;
-                }
-            }
-            ItemStack replacement = new ItemStack(replaceable.getReplaceItem());
-            replacement.setTag(self.getOrCreateTag());
-            replacement.setDamageValue(0);
-            player.setItemSlot(slot, replacement);
+        // 幻灭退化
+        if (!(self.getItem() instanceof IVanitatiumReplaceable replaceable)) {
+            return;
+        }
 
-            if(slot.isArmor()){
-                player.setItemSlot(slot, replacement);
-            } else {
-                if (!player.getInventory().add(replacement)) {
-                    player.drop(replacement, false);
-                }
-                self.shrink(1);
-            }
+        if (player == null) {
+            cir.setReturnValue(true);
+            return;
+        }
+        EquipmentSlot slot = null;
 
-            CompoundTag tag = player.getPersistentData();
-            if(tag.contains("CMVanitatiumConsumedCount")){
-                tag.putInt("CMVanitatiumConsumedCount", tag.getInt("CMVanitatiumConsumedCount") + 1);
-                player.inventoryMenu.broadcastChanges();
+        for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
+            if (player.getItemBySlot(equipmentSlot) == self) {
+                slot = equipmentSlot;
+                break;
             }
         }
+        ItemStack replacement = new ItemStack(replaceable.getReplaceItem());
+
+        if (self.hasTag()) {
+            replacement.setTag(self.getTag().copy());
+        }
+        replacement.setDamageValue(0);
+        self.shrink(1);
+
+        if (slot != null && slot.isArmor()) {
+            player.setItemSlot(slot, replacement);
+        } else {
+            if (!player.getInventory().add(replacement)) {
+                player.drop(replacement, false);
+            }
+        }
+        if (slot != null) {
+            player.broadcastBreakEvent(slot);
+        }
+        CompoundTag tag = player.getPersistentData();
+
+        tag.putInt("CMVanitatiumConsumedCount", tag.getInt("CMVanitatiumConsumedCount") + 1);
+        player.getInventory().setChanged();
+        player.inventoryMenu.broadcastChanges();
+
+        cir.setReturnValue(false);
     }
 
     @Inject(

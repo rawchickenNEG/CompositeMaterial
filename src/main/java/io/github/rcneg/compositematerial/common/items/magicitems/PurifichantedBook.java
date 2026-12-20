@@ -28,30 +28,6 @@ public class PurifichantedBook extends MagicItems {
         super(properties);
     }
 
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand p_41130_) {
-        ItemStack itemstack = player.getItemInHand(p_41130_);
-        for(EquipmentSlot slot : EquipmentSlot.values()) {
-            ItemStack itemstack1 = player.getItemBySlot(slot);
-            if (itemstack1.isEnchanted()) {
-                Map<Enchantment, Integer> enchantments1 = EnchantmentHelper.getEnchantments(itemstack1);
-                Map<Enchantment, Integer> newenchant1 = newEnchants(enchantments1);
-                //检测是否有诅咒
-                if (newenchant1 == enchantments1){
-                    continue;
-                }
-                EnchantmentHelper.setEnchantments(newenchant1, itemstack1);
-                //消耗书
-                if (!player.getAbilities().instabuild) {
-                    itemstack.shrink(1);
-                }
-                player.awardStat(Stats.ITEM_USED.get(this));
-                level.playSound((Player)null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
-                return InteractionResultHolder.sidedSuccess(itemstack, level.isClientSide());
-            }
-        }
-        return InteractionResultHolder.pass(itemstack);
-    }
-
     @Override
     public ItemStack resultItem(ItemStack item){
         ItemStack book2 = new ItemStack(Items.ENCHANTED_BOOK);

@@ -5,7 +5,7 @@
       "item": "minecraft:amethyst_shard"
     },
     "2": {
-      "item": "composite_material:evolutium"
+      "item": "composite_material:vanitatium_crystal"
     },
     "3": {
       "item": "composite_material:enlightened_totem"
@@ -14,7 +14,7 @@
       "item": "composite_material:void_will"
     },
     "5": {
-      "item": "composite_material:vanitatium_crystal"
+      "item": "composite_material:evolutium_smithing_template"
     }
   },
   "pattern": [

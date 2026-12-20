@@ -2,6 +2,7 @@ package io.github.rcneg.compositematerial.common.items.dungeontools;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import io.github.rcneg.compositematerial.common.init.AttributeRegistry;
 import io.github.rcneg.compositematerial.common.init.ItemRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -43,6 +44,7 @@ public class DungeonSwordReinforced extends SwordItem {
         double addition = getCount(stack);
         if (slot == EquipmentSlot.MAINHAND) {
             builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(UUID.fromString("74901745-1135-2794-6942-994432469997"), "atk_damage", 0.5D * addition, AttributeModifier.Operation.ADDITION));
+            builder.put(AttributeRegistry.LIFE_DRAIN.get(), new AttributeModifier(UUID.fromString("e76ff29b-4648-4e17-ba68-684be47f466d"), "Tool modifier", (double)0.25F, AttributeModifier.Operation.ADDITION));
         }
         return builder.build();
     }

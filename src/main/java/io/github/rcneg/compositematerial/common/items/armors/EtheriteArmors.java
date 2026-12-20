@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import io.github.rcneg.compositematerial.common.config.Config;
 import io.github.rcneg.compositematerial.common.helper.ItemHelper;
+import io.github.rcneg.compositematerial.common.init.AttributeRegistry;
 import io.github.rcneg.compositematerial.common.init.ItemRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -47,15 +48,23 @@ public class EtheriteArmors extends CMArmorItems {
         builder.putAll(this.getDefaultAttributeModifiers(slot));
         if (slot == EquipmentSlot.HEAD && stack.is(ItemRegistry.ETHERITE_HELMET.get())) {
             builder.put(Attributes.MAX_HEALTH, new AttributeModifier(UUID.fromString("12345678-8975-1244-7120-823039137111"), "etherite_armor_add_health", 5D, AttributeModifier.Operation.ADDITION));
+            builder.put(AttributeRegistry.UNDEGENERATABLE_RECOVER.get(), new AttributeModifier(UUID.fromString("48d3e309-f3e2-459e-8b60-c66e495679f2"), "etherite_armor_add", 1D, AttributeModifier.Operation.ADDITION));
+
             builder.put(Attributes.LUCK, new AttributeModifier(UUID.fromString("12345678-8975-1244-7120-918179719961"), "etherite_head_add_luck", 10D, AttributeModifier.Operation.ADDITION));
         } else if (slot == EquipmentSlot.CHEST && stack.is(ItemRegistry.ETHERITE_CHESTPLATE.get())) {
             builder.put(Attributes.MAX_HEALTH, new AttributeModifier(UUID.fromString("12345678-4143-6188-5454-419203311511"), "etherite_armor_add_health", 6D, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(UUID.fromString("12345678-4143-6188-5454-821136036032"), "etherite_chest_add_attack", 0.7D, AttributeModifier.Operation.MULTIPLY_BASE));
+            builder.put(AttributeRegistry.UNDEGENERATABLE_RECOVER.get(), new AttributeModifier(UUID.fromString("89d68427-a793-4a95-81a8-a1d82998dfdf"), "etherite_armor_add", 1D, AttributeModifier.Operation.ADDITION));
+
+            builder.put(AttributeRegistry.DYING_SMITE.get(), new AttributeModifier(UUID.fromString("12345678-4143-6188-5454-821136036032"), "etherite_chest_add", 0.5D, AttributeModifier.Operation.MULTIPLY_BASE));
         } else if (slot == EquipmentSlot.LEGS && stack.is(ItemRegistry.ETHERITE_LEGGINGS.get())) {
             builder.put(Attributes.MAX_HEALTH, new AttributeModifier(UUID.fromString("12345678-8717-1264-0999-548882903870"), "etherite_armor_add_health", 5D, AttributeModifier.Operation.ADDITION));
-            builder.put(ForgeMod.STEP_HEIGHT_ADDITION.get(), new AttributeModifier(UUID.fromString("12345678-8717-1264-0999-254449325829"), "etherite_leggings_add_step", 0.5D, AttributeModifier.Operation.ADDITION));
+            builder.put(AttributeRegistry.UNDEGENERATABLE_RECOVER.get(), new AttributeModifier(UUID.fromString("ee39f87e-7093-4149-9286-c0cceaa90381"), "etherite_armor_add", 1D, AttributeModifier.Operation.ADDITION));
+
+            builder.put(AttributeRegistry.DYING_SMITE.get(), new AttributeModifier(UUID.fromString("12345678-8717-1264-0999-254449325829"), "etherite_leggings_add", 0.5D, AttributeModifier.Operation.MULTIPLY_BASE));
         } else if (slot == EquipmentSlot.FEET && stack.is(ItemRegistry.ETHERITE_BOOTS.get())) {
             builder.put(Attributes.MAX_HEALTH, new AttributeModifier(UUID.fromString("12345678-2358-1274-2343-213601639069"), "etherite_armor_add_health", 4D, AttributeModifier.Operation.ADDITION));
+            builder.put(AttributeRegistry.UNDEGENERATABLE_RECOVER.get(), new AttributeModifier(UUID.fromString("5e3e755c-8e31-4f60-bdf1-cc3e3ded088e"), "etherite_armor_add", 1D, AttributeModifier.Operation.ADDITION));
+
             builder.put(Attributes.MOVEMENT_SPEED, new AttributeModifier(UUID.fromString("12345678-2358-1274-2343-256643988120"), "etherite_boots_add_speed", 0.2D, AttributeModifier.Operation.MULTIPLY_BASE));
         }
         return builder.build();
@@ -104,12 +113,6 @@ public class EtheriteArmors extends CMArmorItems {
                     living.removeEffect(ins.getEffect());
                     if (living.hasEffect(ins.getEffect())) {
                         living.getActiveEffectsMap().remove(ins.getEffect());
-                    }
-                }
-                if (living.getY() > (double)(level.getMinBuildHeight() - 64) && living.tickCount % 20 == 0){
-                    float f = living.getHealth();
-                    if (f > 0.0F) {
-                        living.setHealth(f + Config.ETHERITE_HEALTH_HEAL.get().floatValue());
                     }
                 }
             }

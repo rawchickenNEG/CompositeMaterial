@@ -1,10 +1,16 @@
 package io.github.rcneg.compositematerial.common.items.etheritetools;
 
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.Multimap;
 import io.github.rcneg.compositematerial.common.helper.ItemHelper;
+import io.github.rcneg.compositematerial.common.init.AttributeRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShovelItem;
@@ -17,10 +23,22 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import java.util.UUID;
 
 public class EtheriteShovel extends ShovelItem {
     public EtheriteShovel(Tier p_43114_, float p_43115_, float p_43116_, Properties p_43117_) {
         super(p_43114_, p_43115_, p_43116_, p_43117_);
+    }
+
+    @Override
+    public Multimap<Attribute, AttributeModifier> getAttributeModifiers(EquipmentSlot slot, ItemStack stack)
+    {
+        ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
+        builder.putAll(this.getDefaultAttributeModifiers(slot));
+        if (slot == EquipmentSlot.MAINHAND) {
+            builder.put(AttributeRegistry.DYING_SMITE.get(), new AttributeModifier(UUID.fromString("aac5460b-f4a5-40a1-9a34-179b1f9596ca"), "Tool modifier", (double)0.15F, AttributeModifier.Operation.ADDITION));
+        }
+        return builder.build();
     }
 
     @Override

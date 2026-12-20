@@ -4,8 +4,8 @@
     "1": {
       "item": "composite_material:ancient_fiber"
     },
-    "2": {
-      "item": "composite_material:evolutium"
+    "5": {
+      "item": "composite_material:evolutium_smithing_template"
     },
     "3": {
       "item": "composite_material:enlightened_totem"
@@ -13,7 +13,7 @@
     "4": {
       "item": "composite_material:strong_will"
     },
-    "5": {
+    "2": {
       "item": "composite_material:primitive_tenacity"
     }
   },

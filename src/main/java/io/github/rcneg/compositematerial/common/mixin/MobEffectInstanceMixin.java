@@ -1,5 +1,7 @@
 package io.github.rcneg.compositematerial.common.mixin;
 
+import io.github.rcneg.compositematerial.common.helper.EntityHelper;
+import io.github.rcneg.compositematerial.common.init.AttributeRegistry;
 import io.github.rcneg.compositematerial.common.init.ItemRegistry;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -20,17 +22,9 @@ public abstract class MobEffectInstanceMixin {
     )
     private int cm$extraTickDown(MobEffectInstance instance, LivingEntity entity, Runnable runnable) {
         int result = instance.tickDownDuration();
+        double value = EntityHelper.getAttributeValue(entity, AttributeRegistry.EFFECT_VOLATILIZE.get());
         if(entity.level().getGameTime() % 5L == 0L){
-            if (entity.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.DUNGEON_HELMET.get())){
-                instance.tickDownDuration();
-            }
-            if (entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.DUNGEON_CHESTPLATE.get())){
-                instance.tickDownDuration();
-            }
-            if (entity.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.DUNGEON_LEGGINGS.get())){
-                instance.tickDownDuration();
-            }
-            if (entity.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.DUNGEON_BOOTS.get())){
+            for(int i = 0; i < value; i++){
                 instance.tickDownDuration();
             }
         }

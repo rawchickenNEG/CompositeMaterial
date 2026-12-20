@@ -1,5 +1,6 @@
 package io.github.rcneg.compositematerial.common.recipe;
 
+import io.github.rcneg.compositematerial.common.init.ItemRegistry;
 import io.github.rcneg.compositematerial.common.init.RecipeSerializerRegistry;
 import io.github.rcneg.compositematerial.common.items.magicitems.MagicItems;
 import net.minecraft.core.NonNullList;
@@ -28,8 +29,7 @@ public class MagicItemApplyRecipe extends CustomRecipe {
 
     @Override
     public ItemStack assemble(CraftingContainer inv, RegistryAccess access) {
-        List<ItemStack> stackList = new ArrayList<ItemStack>();
-
+        List<ItemStack> stackList = new ArrayList<>();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack slotStack = inv.getItem(i);
 
@@ -37,17 +37,25 @@ public class MagicItemApplyRecipe extends CustomRecipe {
                 stackList.add(slotStack);
             }
         }
-
-        if (stackList.size() == 2){
-            if(getMagicItem(stackList) != null && getItemStack(stackList) != null && getMagicItem(stackList).getItem() instanceof MagicItems magicItem){
-                if(!magicItem.resultItem(getItemStack(stackList).copy()).isEmpty()){
-                    ItemStack appliedItem = stackList.get(0).getItem() instanceof MagicItems ? stackList.get(1).copy() : stackList.get(0).copy();
-                    return magicItem.resultItem(appliedItem);
-                }
-            }
+        if (stackList.size() != 2) {
+            return ItemStack.EMPTY;
         }
-
-        return ItemStack.EMPTY;
+        ItemStack appliedItem = getItemStack(stackList);
+        ItemStack magicItemStack = getMagicItem(stackList);
+        if (appliedItem == null || magicItemStack == null) {
+            return ItemStack.EMPTY;
+        }
+        if (!(magicItemStack.getItem() instanceof MagicItems magicItem)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack result = magicItem.resultItem(appliedItem.copy());
+        if (result.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        if (result.is(ItemRegistry.MAGIC_ITEM_RESULT_DUMMY.get())) {
+            return magicItem.resultItemNeedStack(appliedItem.copy(), magicItemStack.copy());
+        }
+        return result;
     }
 
     private static @Nullable ItemStack getItemStack(List<ItemStack> stackList) {

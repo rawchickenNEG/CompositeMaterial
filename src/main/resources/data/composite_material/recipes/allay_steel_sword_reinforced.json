@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": {
-    "item": "minecraft:allay_spawn_egg"
+    "item": "composite_material:allay_totem"
   },
   "base": {
     "item": "composite_material:allay_steel_sword"
@@ -10,6 +10,6 @@
     "item": "composite_material:allay_steel_sword_reinforced"
   },
   "template": {
-    "item": "composite_material:evolutium"
+    "item": "composite_material:evolutium_smithing_template"
   }
 }

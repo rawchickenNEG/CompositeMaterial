@@ -1,11 +1,9 @@
 package io.github.rcneg.compositematerial.common.items.magicitems;
 
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraftforge.items.ItemHandlerHelper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,12 +15,13 @@ public class DisenchantedBook extends MagicItems {
 
     @Override
     public ItemStack resultItem(ItemStack item){
-        Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(item);
+        ItemStack result = item.copy();
+        Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(result);
         Map<Enchantment, Integer> newenchant = new HashMap<>();
-        if(!item.is(Items.ENCHANTED_BOOK)){
+        if(!result.is(Items.ENCHANTED_BOOK)){
             if (!enchantments.isEmpty()){
-                EnchantmentHelper.setEnchantments(newenchant, item);
-                return item;
+                EnchantmentHelper.setEnchantments(newenchant, result);
+                return result;
             }
         }
         return ItemStack.EMPTY;

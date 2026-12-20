@@ -1,13 +1,10 @@
 package io.github.rcneg.compositematerial.common.items.magicitems;
 
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraftforge.items.ItemHandlerHelper;
 
-import java.util.HashMap;
 import java.util.Map;
 
 public class SepachantedBook extends MagicItems {
@@ -16,41 +13,33 @@ public class SepachantedBook extends MagicItems {
     }
 
     @Override
-    public ItemStack resultItem(ItemStack item){
-        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
-        ItemStack book2 = new ItemStack(Items.ENCHANTED_BOOK);
+    public ItemStack resultItem(ItemStack item) {
         Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(item);
-        Map<Enchantment, Integer> newenchant = new HashMap<>();
-        if (!enchantments.isEmpty()){
-            Enchantment ench = (Enchantment) enchantments.keySet().toArray()[0];
-            Integer enchi = enchantments.get(ench);
-            enchantments.remove(ench, enchi);
-            newenchant.put(ench,enchi);
-            EnchantmentHelper.setEnchantments(newenchant, book);
-            if (!item.is(Items.ENCHANTED_BOOK)){
-                EnchantmentHelper.setEnchantments(enchantments, item);
-                return item;
-            } else {
-                EnchantmentHelper.setEnchantments(enchantments, book2);
-                return book2;
+        if (enchantments.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        Enchantment enchantment = enchantments.keySet().iterator().next();
+        enchantments.remove(enchantment);
+        ItemStack result = item.copy();
+        if (item.is(Items.ENCHANTED_BOOK)) {
+            result.removeTagKey("StoredEnchantments");
+            if (enchantments.isEmpty()) {
+                result = new ItemStack(Items.BOOK);
             }
         }
-        return ItemStack.EMPTY;
+        EnchantmentHelper.setEnchantments(enchantments, result);
+        return result;
     }
 
     @Override
-    public ItemStack extraResultItem(ItemStack item){
-        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+    public ItemStack extraResultItem(ItemStack item) {
         Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(item);
-        Map<Enchantment, Integer> newenchant = new HashMap<>();
-        if (!enchantments.isEmpty()){
-            Enchantment ench = (Enchantment) enchantments.keySet().toArray()[0];
-            Integer enchi = enchantments.get(ench);
-            enchantments.remove(ench, enchi);
-            newenchant.put(ench,enchi);
-            EnchantmentHelper.setEnchantments(newenchant, book);
-            return book;
+        if (enchantments.isEmpty()) {
+            return ItemStack.EMPTY;
         }
-        return ItemStack.EMPTY;
+        Map.Entry<Enchantment, Integer> entry = enchantments.entrySet().iterator().next();
+        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+        EnchantmentHelper.setEnchantments(Map.of(entry.getKey(), entry.getValue()), book);
+        return book;
     }
 }

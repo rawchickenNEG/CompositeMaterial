@@ -16,7 +16,7 @@ public class TooltipEvents {
     public TooltipEvents() {
     }
     @SubscribeEvent
-    public static void addTooltipPlantableFoods(ItemTooltipEvent event) {
+    public static void addTooltips(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         if (stack.is(Items.DRAGON_EGG) && Config.DUNGEON_REPLACE_EGG.get()) {
             event.getToolTip().add(Component.translatable("tooltip.composite_material.dragon_egg").withStyle(ChatFormatting.DARK_PURPLE));

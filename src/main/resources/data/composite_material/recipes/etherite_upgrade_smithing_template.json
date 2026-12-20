@@ -5,7 +5,7 @@
       "item": "composite_material:etherite_ingot"
     },
     "2": {
-      "item": "composite_material:evolutium"
+      "item": "composite_material:perkin"
     },
     "3": {
       "item": "composite_material:enlightened_totem"
@@ -14,7 +14,7 @@
       "item": "composite_material:void_will"
     },
     "5": {
-      "item": "composite_material:etherite_totem"
+      "item": "composite_material:evolutium_smithing_template"
     }
   },
   "pattern": [

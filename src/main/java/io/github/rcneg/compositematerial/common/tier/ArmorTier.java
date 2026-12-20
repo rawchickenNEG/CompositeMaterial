@@ -66,11 +66,11 @@ public enum ArmorTier implements ArmorMaterial {
         armor.put(ArmorItem.Type.HELMET, 2);
     }), 5, SoundEvents.ARMOR_EQUIP_NETHERITE, 6.0F, 0.5F, Ingredient.of(ItemRegistry.PRIMITIVE_TENACITY.get())),
     VANITATIUM("vanitatium", 1, Util.make(new EnumMap<>(ArmorItem.Type.class), armor -> {
-        armor.put(ArmorItem.Type.BOOTS, 8);
-        armor.put(ArmorItem.Type.LEGGINGS, 15);
-        armor.put(ArmorItem.Type.CHESTPLATE, 17);
-        armor.put(ArmorItem.Type.HELMET, 10);
-    }), 40, SoundEvents.ARMOR_EQUIP_DIAMOND, 8.0F, 0.0F, Ingredient.of(ItemRegistry.PRIMITIVE_TENACITY.get()));
+        armor.put(ArmorItem.Type.BOOTS, 6);
+        armor.put(ArmorItem.Type.LEGGINGS, 12);
+        armor.put(ArmorItem.Type.CHESTPLATE, 15);
+        armor.put(ArmorItem.Type.HELMET, 7);
+    }), 40, SoundEvents.ARMOR_EQUIP_DIAMOND, 8.0F, 0.0F, Ingredient.of(ItemRegistry.VANITATIUM_CRYSTAL.get()));
 
 
 

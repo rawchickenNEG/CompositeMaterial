@@ -11,6 +11,7 @@
     "FallingBlockEntityMixin",
     "ItemEntityMixin",
     "ItemStackMixin",
+    "LivingEntityMixin",
     "MobEffectInstanceMixin",
     "RaidMixin",
     "WardenMixin"

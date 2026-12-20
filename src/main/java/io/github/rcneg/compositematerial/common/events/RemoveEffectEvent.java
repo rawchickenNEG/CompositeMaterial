@@ -1,5 +1,7 @@
 package io.github.rcneg.compositematerial.common.events;
 
+import io.github.rcneg.compositematerial.common.config.Config;
+import io.github.rcneg.compositematerial.common.helper.EntityHelper;
 import io.github.rcneg.compositematerial.common.init.ItemRegistry;
 import io.github.rcneg.compositematerial.common.init.PotionEffectRegistry;
 import net.minecraft.world.effect.MobEffect;
@@ -33,7 +35,14 @@ public class RemoveEffectEvent {
                 || (entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.VANITATIUM_HELMET.get()) && entity.getItemBySlot(EquipmentSlot.CHEST).isEnchanted())
                 || (entity.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.VANITATIUM_HELMET.get()) && entity.getItemBySlot(EquipmentSlot.LEGS).isEnchanted())
                 || (entity.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.VANITATIUM_HELMET.get())) && entity.getItemBySlot(EquipmentSlot.FEET).isEnchanted()){
-            event.setResult(Event.Result.DENY);
+            if(!Config.vanitatiumWhitelistEffects.contains(event.getEffectInstance().getEffect())){
+                event.setResult(Event.Result.DENY);
+            }
+        }
+        if(EntityHelper.isVanitasSetActive(entity)){
+            if(!Config.vanitatiumWhitelistEffects.contains(event.getEffectInstance().getEffect())){
+                event.setResult(Event.Result.DENY);
+            }
         }
         if(    entity.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.PRIMITIVE_HELMET.get())
                 || entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.PRIMITIVE_CHESTPLATE.get())

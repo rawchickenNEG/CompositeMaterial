@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import io.github.rcneg.compositematerial.common.config.Config;
 import io.github.rcneg.compositematerial.common.helper.ItemHelper;
+import io.github.rcneg.compositematerial.common.init.AttributeRegistry;
 import io.github.rcneg.compositematerial.common.init.ItemRegistry;
 import io.github.rcneg.compositematerial.common.init.PotionEffectRegistry;
 import net.minecraft.ChatFormatting;
@@ -48,15 +49,20 @@ public class PrimitiveArmors extends CMArmorItems {
         builder.putAll(this.getDefaultAttributeModifiers(slot));
         if (slot == EquipmentSlot.HEAD && stack.is(ItemRegistry.PRIMITIVE_HELMET.get())) {
             builder.put(Attributes.MAX_HEALTH, new AttributeModifier(UUID.fromString("12345678-8975-1244-7120-719895176262"), "primitive_armor_add_health", 14D, AttributeModifier.Operation.ADDITION));
+            builder.put(AttributeRegistry.MELEE_RESISTANCE.get(), new AttributeModifier(UUID.fromString("48d3e309-f3e2-459e-8b60-c66e495679f2"), "primitive_armor_add", 0.2D, AttributeModifier.Operation.MULTIPLY_BASE));
             builder.put(ForgeMod.BLOCK_REACH.get(), new AttributeModifier(UUID.fromString("8d673084-aa28-45c5-85a2-092edf85f2f9"), "primitive_block_reach", 1D, AttributeModifier.Operation.ADDITION));
             builder.put(ForgeMod.ENTITY_REACH.get(), new AttributeModifier(UUID.fromString("3ba23bf3-5869-4856-8735-5d7d618f276a"), "primitive_entity_reach", 1D, AttributeModifier.Operation.ADDITION));
         } else if (slot == EquipmentSlot.CHEST && stack.is(ItemRegistry.PRIMITIVE_CHESTPLATE.get())) {
             builder.put(Attributes.MAX_HEALTH, new AttributeModifier(UUID.fromString("12345678-4143-6188-5454-445682774164"), "primitive_armor_add_health", 18D, AttributeModifier.Operation.ADDITION));
-            builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(UUID.fromString("42659a64-3ad4-4144-b7c5-2ccb6b2be8b6"), "primitive_atk_damage", 0.75D, AttributeModifier.Operation.MULTIPLY_BASE));
+            builder.put(AttributeRegistry.MELEE_RESISTANCE.get(), new AttributeModifier(UUID.fromString("89d68427-a793-4a95-81a8-a1d82998dfdf"), "primitive_armor_add", 0.2D, AttributeModifier.Operation.MULTIPLY_BASE));
+            builder.put(AttributeRegistry.VITAL_STRIKE.get(), new AttributeModifier(UUID.fromString("42659a64-3ad4-4144-b7c5-2ccb6b2be8b6"), "primitive_add", 0.5D, AttributeModifier.Operation.MULTIPLY_BASE));
         } else if (slot == EquipmentSlot.LEGS && stack.is(ItemRegistry.PRIMITIVE_LEGGINGS.get())) {
             builder.put(Attributes.MAX_HEALTH, new AttributeModifier(UUID.fromString("12345678-8717-1264-0999-362966170523"), "primitive_armor_add_health", 16D, AttributeModifier.Operation.ADDITION));
+            builder.put(AttributeRegistry.MELEE_RESISTANCE.get(), new AttributeModifier(UUID.fromString("ee39f87e-7093-4149-9286-c0cceaa90381"), "primitive_armor_add", 0.2D, AttributeModifier.Operation.MULTIPLY_BASE));
+            builder.put(AttributeRegistry.VITAL_STRIKE.get(), new AttributeModifier(UUID.fromString("42659a64-3ad4-4144-b7c5-2ccb6b2be8b6"), "primitive_add", 0.5D, AttributeModifier.Operation.MULTIPLY_BASE));
         } else if (slot == EquipmentSlot.FEET && stack.is(ItemRegistry.PRIMITIVE_BOOTS.get())) {
             builder.put(Attributes.MAX_HEALTH, new AttributeModifier(UUID.fromString("12345678-2358-1274-2343-481542424939"), "primitive_armor_add_health", 12D, AttributeModifier.Operation.ADDITION));
+            builder.put(AttributeRegistry.MELEE_RESISTANCE.get(), new AttributeModifier(UUID.fromString("5e3e755c-8e31-4f60-bdf1-cc3e3ded088e"), "primitive_armor_add", 0.2D, AttributeModifier.Operation.MULTIPLY_BASE));
             builder.put(ForgeMod.SWIM_SPEED.get(), new AttributeModifier(UUID.fromString("12345678-2358-1274-2343-424939481542"), "primitive_armor_add_swim", 0.2D, AttributeModifier.Operation.MULTIPLY_BASE));
         }
         return builder.build();

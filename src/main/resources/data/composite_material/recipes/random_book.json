@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "composite_material:enlightened_book"
+    },
+    {
+      "item": "composite_material:void_will"
+    }
+  ],
+  "result": {
+    "item": "composite_material:random_book"
+  }
+}

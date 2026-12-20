@@ -98,22 +98,29 @@ public class InteractEvents {
     @SubscribeEvent
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
         if(event.getEntity() instanceof Player player){
-            if (!player.isCreative() && !player.isSpectator() && event.getSlot().isArmor()) {
-                //以太套取消飞行
-                if(event.getFrom().getItem() instanceof EtheriteArmors && !(event.getTo().getItem() instanceof EtheriteArmors)){
+            if (!player.isCreative() && !player.isSpectator()){
+                if(event.getSlot().isArmor()) {
+                    //以太套取消飞行
+                    if(event.getFrom().getItem() instanceof EtheriteArmors && !(event.getTo().getItem() instanceof EtheriteArmors)){
+                        player.getAbilities().mayfly = false;
+                        player.getAbilities().flying = false;
+                        player.onUpdateAbilities();
+                    }
+                    //幻灭套飞行
+                    if(event.getFrom().getItem() instanceof VanitatiumArmors && !event.getFrom().isEnchanted()){
+                        player.getAbilities().mayfly = false;
+                        player.getAbilities().flying = false;
+                        player.onUpdateAbilities();
+                    }
+                    if(event.getTo().getItem() instanceof VanitatiumArmors && !event.getTo().isEnchanted()){
+                        player.getAbilities().mayfly = true;
+                        player.getAbilities().flying = true;
+                        player.onUpdateAbilities();
+                    }
+                }
+                if(event.getFrom().is(ItemRegistry.ALLAY_TOTEM.get()) && !(event.getTo().is(ItemRegistry.ALLAY_TOTEM.get())) && !(player.getMainHandItem().is(ItemRegistry.ALLAY_TOTEM.get()) || player.getOffhandItem().is(ItemRegistry.ALLAY_TOTEM.get()))){
                     player.getAbilities().mayfly = false;
                     player.getAbilities().flying = false;
-                    player.onUpdateAbilities();
-                }
-                //幻灭套飞行
-                if(event.getFrom().getItem() instanceof VanitatiumArmors && !event.getFrom().isEnchanted()){
-                    player.getAbilities().mayfly = false;
-                    player.getAbilities().flying = false;
-                    player.onUpdateAbilities();
-                }
-                if(event.getTo().getItem() instanceof VanitatiumArmors && !event.getTo().isEnchanted()){
-                    player.getAbilities().mayfly = true;
-                    player.getAbilities().flying = true;
                     player.onUpdateAbilities();
                 }
             }

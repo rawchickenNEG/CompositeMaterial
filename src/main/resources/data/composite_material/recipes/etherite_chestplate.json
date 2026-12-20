@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": {
-    "item": "composite_material:etherite_ingot"
+    "item": "composite_material:etherite_perkin_forging"
   },
   "base": {
     "item": "composite_material:echoium_chestplate"

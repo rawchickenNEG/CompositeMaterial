@@ -2,6 +2,7 @@ package io.github.rcneg.compositematerial.common.items.primitivetools;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import io.github.rcneg.compositematerial.common.init.AttributeRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -39,6 +40,7 @@ public class PrimitiveSwordReinforced extends SwordItem {
         builder.putAll(this.getDefaultAttributeModifiers(slot));
         double addition = getCount(stack);
         if (slot == EquipmentSlot.MAINHAND) {
+            builder.put(AttributeRegistry.VITAL_STRIKE.get(), new AttributeModifier(UUID.fromString("1853f6be-8e32-4e3a-b6f7-56d266ad72d3"), "Tool modifier", (double)0.3F, AttributeModifier.Operation.ADDITION));
             builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(UUID.fromString("74901745-1135-2794-6942-994432469997"), "atk_damage", 2.0 * addition, AttributeModifier.Operation.ADDITION));
         }
         return builder.build();

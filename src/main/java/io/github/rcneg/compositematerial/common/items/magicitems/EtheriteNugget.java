@@ -1,20 +1,38 @@
 package io.github.rcneg.compositematerial.common.items.magicitems;
 
-import io.github.rcneg.compositematerial.common.helper.ItemHelper;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class EtheriteNugget extends MagicItems {
     public EtheriteNugget(Properties properties) {
         super(properties);
+    }
+
+    public boolean overrideStackedOnOther(ItemStack magicItem, Slot slot, ClickAction p_150735_, Player player) {
+        if (super.overrideStackedOnOther(magicItem, slot, p_150735_, player)) {
+            return true;
+        }
+        if (p_150735_ == ClickAction.SECONDARY) {
+            ItemStack appliedItem = slot.getItem();
+            if (player.getCooldowns().isOnCooldown(appliedItem.getItem())){
+                player.getCooldowns().removeCooldown(appliedItem.getItem());
+                if (!player.getAbilities().instabuild) {
+                    magicItem.shrink(1);
+                }
+                player.awardStat(Stats.ITEM_USED.get(this));
+                player.level().playSound(player, player.getOnPos(), applyingSound(), SoundSource.PLAYERS);
+                return true;
+            }
+        }
+        return false;
     }
 
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {

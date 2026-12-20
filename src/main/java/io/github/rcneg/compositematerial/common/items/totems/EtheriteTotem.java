@@ -1,31 +1,21 @@
-package io.github.rcneg.compositematerial.common.items.magicitems;
+package io.github.rcneg.compositematerial.common.items.totems;
 
 import io.github.rcneg.compositematerial.common.config.Config;
-import io.github.rcneg.compositematerial.common.helper.ItemHelper;
+import io.github.rcneg.compositematerial.common.items.magicitems.MagicItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.stats.Stats;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Map;
 
-public class EtheriteTotem extends MagicItems {
+public class EtheriteTotem extends MagicItems implements TotemItems {
     public EtheriteTotem(Properties properties) {
         super(properties);
     }
@@ -40,6 +30,23 @@ public class EtheriteTotem extends MagicItems {
             return item;
         }
         return ItemStack.EMPTY;
+    }
+
+    public ItemStack getConsumedTotemItem(ItemStack stack, LivingEntity livingEntity){
+        if(livingEntity instanceof Player player){
+            int cooldown = Config.TOTEM_COOLDOWN.get();
+            if (!player.getCooldowns().isOnCooldown(this)) {
+                player.getCooldowns().addCooldown(this, cooldown);
+                return stack;
+            }else{
+                return ItemStack.EMPTY;
+            }
+        }
+        return stack;
+    }
+
+    public boolean shouldApplyByStack(){
+        return false;
     }
 
     @OnlyIn(Dist.CLIENT)

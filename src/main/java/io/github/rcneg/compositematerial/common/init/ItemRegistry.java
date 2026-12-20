@@ -7,6 +7,7 @@ import io.github.rcneg.compositematerial.common.items.amethysttools.*;
 import io.github.rcneg.compositematerial.common.items.armors.*;
 import io.github.rcneg.compositematerial.common.items.disctools.*;
 import io.github.rcneg.compositematerial.common.items.dungeontools.*;
+import io.github.rcneg.compositematerial.common.items.magicfoods.AbsorptionPotion;
 import io.github.rcneg.compositematerial.common.items.magicfoods.PrimitiveNostrum;
 import io.github.rcneg.compositematerial.common.items.magicitems.*;
 import io.github.rcneg.compositematerial.common.items.coppertools.*;
@@ -14,6 +15,7 @@ import io.github.rcneg.compositematerial.common.items.echoiumtools.*;
 import io.github.rcneg.compositematerial.common.items.etheritetools.*;
 import io.github.rcneg.compositematerial.common.items.primitivetools.*;
 import io.github.rcneg.compositematerial.common.items.rustedtools.*;
+import io.github.rcneg.compositematerial.common.items.totems.*;
 import io.github.rcneg.compositematerial.common.items.vanitatiumtools.*;
 import io.github.rcneg.compositematerial.common.tier.ArmorTier;
 import io.github.rcneg.compositematerial.common.tier.ItemTier;
@@ -62,6 +64,7 @@ public class ItemRegistry {
     public static final RegistryObject<Item> STRONG_WILL = ITEMS.register("strong_will", () -> new StrongWill(defaultBuilder().rarity(Rarity.UNCOMMON).craftRemainder(Items.GLASS_BOTTLE)));
     public static final RegistryObject<Item> VOID_WILL = ITEMS.register("void_will", () -> new TippedItems(defaultBuilder().rarity(Rarity.UNCOMMON).craftRemainder(Items.GLASS_BOTTLE)));
     public static final RegistryObject<Item> VANITATIUM_CRYSTAL = ITEMS.register("vanitatium_crystal", () -> new TippedItems(defaultBuilder().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> ETHERITE_PERKIN_FORGING = ITEMS.register("etherite_perkin_forging", () -> new TippedItems(defaultBuilder().rarity(Rarity.UNCOMMON)));
 
     public static final RegistryObject<Item> ETHERITE_UPGRADE_SMITHING_TEMPLATE = ITEMS.register("etherite_upgrade_smithing_template", () -> new SmithingTemplateItem(
             Component.translatable("item.composite_material.etherite_upgrade_smithing_template.applies_to").withStyle(ChatFormatting.DARK_PURPLE),
@@ -90,6 +93,15 @@ public class ItemRegistry {
             createCommonUpgradeIconList(),
             createVanitaiumUpgradeMaterialList()
     ));
+    public static final RegistryObject<Item> EVOLUTIUM_SMITHING_TEMPLATE = ITEMS.register("evolutium_smithing_template", () -> new SmithingTemplateItem(
+            Component.translatable("item.composite_material.evolutium_smithing_template.applies_to").withStyle(ChatFormatting.DARK_PURPLE),
+            Component.translatable("item.composite_material.evolutium_smithing_template.ingredients").withStyle(ChatFormatting.DARK_PURPLE),
+            Component.translatable("item.composite_material.evolutium_smithing_template.title").withStyle(ChatFormatting.GRAY),
+            Component.translatable("item.composite_material.evolutium_smithing_template.base_slot_description"),
+            Component.translatable("item.composite_material.evolutium_smithing_template.additions_slot_description"),
+            createEvolutiumUpgradeIconList(),
+            createVanitaiumUpgradeMaterialList()
+    ));
     public static final RegistryObject<Item> WARDEN_HAND = ITEMS.register("warden_hand", () -> new TippedItems(defaultBuilder().rarity(Rarity.UNCOMMON)));
 
     public static final RegistryObject<Item> SCULK_INFUSER = ITEMS.register("sculk_infuser", () -> new TippedBlockItems(BlockRegistry.SCULK_INFUSER.get(), defaultBuilder()));
@@ -104,16 +116,31 @@ public class ItemRegistry {
     public static final RegistryObject<Item> REINFORCED_BOOK = ITEMS.register("reinforced_book", () -> new ReinforcedBook(defaultBuilder().rarity(Rarity.EPIC), true));
     public static final RegistryObject<Item> FORBIDDEN_BOOK = ITEMS.register("forbidden_book", () -> new ForbiddenBook(defaultBuilder().rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> CREATIVE_REINFORCED_BOOK = ITEMS.register("creative_reinforced_book", () -> new ReinforcedBook(defaultBuilder().rarity(Rarity.EPIC), false));
+    public static final RegistryObject<Item> RANDOM_BOOK = ITEMS.register("random_book", () -> new RandomBook(defaultBuilder().rarity(Rarity.EPIC)));
+
+    public static final RegistryObject<Item> REINFORCED_REAGENT = ITEMS.register("reinforced_reagent", () -> new ReinforcedPotion(defaultBuilder().rarity(Rarity.EPIC), true));
+    public static final RegistryObject<Item> CREATIVE_REINFORCED_REAGENT = ITEMS.register("creative_reinforced_reagent", () -> new ReinforcedPotion(defaultBuilder().rarity(Rarity.EPIC), false));
+    public static final RegistryObject<Item> PURIFY_REAGENT = ITEMS.register("purify_reagent", () -> new PurifyPotion(defaultBuilder().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> LENGTHEN_REAGENT = ITEMS.register("lengthen_reagent", () -> new LengthenPotion(defaultBuilder().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<Item> RESOLVE_REAGENT = ITEMS.register("resolve_reagent", () -> new ResolvePotion(defaultBuilder().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> ABSORPTION_REAGENT = ITEMS.register("absorption_reagent", () -> new AbsorptionPotion(defaultBuilder().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> ALCHEMY_BOTTLE = ITEMS.register("alchemy_bottle", () -> new AncientBottle(defaultBuilder().rarity(Rarity.EPIC).stacksTo(1).durability(1200)));
+    public static final RegistryObject<Item> OBLIVION_BOTTLE = ITEMS.register("oblivion_bottle", () -> new OblivionBottle(defaultBuilder().rarity(Rarity.EPIC).stacksTo(1)));
 
     public static final RegistryObject<Item> REVERSION_RUNE = ITEMS.register("reversion_rune", () -> new ReversionBook(defaultBuilder().rarity(Rarity.RARE)));
     public static final RegistryObject<Item> DECONSTRUCTION_RUNE = ITEMS.register("deconstruction_rune", () -> new DeconstructionBook(defaultBuilder().rarity(Rarity.RARE)));
 
+    public static final RegistryObject<Item> ALLAY_TOTEM = ITEMS.register("allay_totem", () -> new AllayTotem(defaultBuilder().rarity(Rarity.RARE).stacksTo(1).durability(1)));
+    public static final RegistryObject<Item> DUNGEON_STEEL_TOTEM = ITEMS.register("dungeon_steel_totem", () -> new DungeonSteelTotem(defaultBuilder().rarity(Rarity.RARE).stacksTo(1)));
+    public static final RegistryObject<Item> ECHOIUM_TOTEM = ITEMS.register("echoium_totem", () -> new EchoiumTotem(defaultBuilder().rarity(Rarity.RARE).stacksTo(1)));
     public static final RegistryObject<Item> ETHERITE_TOTEM = ITEMS.register("etherite_totem", () -> new EtheriteTotem(defaultBuilder().rarity(Rarity.EPIC).stacksTo(1)));
-    public static final RegistryObject<Item> DUNGEON_STEEL_TOTEM = ITEMS.register("dungeon_steel_totem", () -> new DungeonSteelTotem(defaultBuilder().rarity(Rarity.EPIC).stacksTo(1)));
+    public static final RegistryObject<Item> OBSIDIAN_TOTEM = ITEMS.register("obsidian_totem", () -> new ObsidianTotem(defaultBuilder().rarity(Rarity.RARE).stacksTo(1)));
     public static final RegistryObject<Item> PRIMITIVE_TOTEM = ITEMS.register("primitive_totem", () -> new PrimitiveTotem(defaultBuilder().rarity(Rarity.EPIC).stacksTo(1)));
+    public static final RegistryObject<Item> VANITATIUM_TOTEM = ITEMS.register("vanitatium_totem", () -> new VanitatiumTotem(defaultBuilder().rarity(Rarity.EPIC).stacksTo(1)));
+
     public static final RegistryObject<Item> ENLIGHTENED_TOTEM = ITEMS.register("enlightened_totem", () -> new TippedItems(defaultBuilder().rarity(Rarity.RARE)));
 
-    public static final RegistryObject<Item> ANCIENT_BOOK = ITEMS.register("ancient_book", () -> new AncientBook(defaultBuilder().rarity(Rarity.EPIC).stacksTo(1).durability(4)));
+    public static final RegistryObject<Item> ANCIENT_BOOK = ITEMS.register("ancient_book", () -> new AncientBook(defaultBuilder().rarity(Rarity.EPIC).stacksTo(1).durability(1200)));
     public static final RegistryObject<Item> PRIMITIVE_NOSTRUM = ITEMS.register("primitive_nostrum", () -> new PrimitiveNostrum(defaultBuilder().rarity(Rarity.RARE).food((new FoodProperties.Builder()).nutrition(20).saturationMod(0.5f).alwaysEat().build())));
     public static final RegistryObject<Item> ABYSS_BLADE = ITEMS.register("abyss_blade", () -> new AbyssBlade(ItemTier.AMETHYST, 1, -2.0F, defaultBuilder().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> LACERATOR = ITEMS.register("lacerator", () -> new Lacerator(defaultBuilder().durability(2048).rarity(Rarity.UNCOMMON)));
@@ -244,6 +271,7 @@ public class ItemRegistry {
     public static final RegistryObject<Item> RUSTED_COPPER_SHOVEL = ITEMS.register("rusted_copper_shovel", () -> new RustedCopperShovel(ItemTier.RUSTED_COPPER, 0.5F, -3.0F, defaultBuilder()));
     public static final RegistryObject<Item> RUSTED_COPPER_HOE = ITEMS.register("rusted_copper_hoe", () -> new RustedCopperHoe(ItemTier.RUSTED_COPPER, -1, -2, defaultBuilder()));
 
+    public static final RegistryObject<Item> MAGIC_ITEM_RESULT_DUMMY = ITEMS.register("magic_item_result_dummy", () -> new Item(defaultBuilder().rarity(Rarity.EPIC)));
 
     private static Item.Properties defaultBuilder() {
         return new Item.Properties();
@@ -280,5 +308,9 @@ public class ItemRegistry {
 
     private static List<ResourceLocation> createVanitaiumUpgradeMaterialList() {
         return List.of(new ResourceLocation("composite_material:item/empty_slot_vanitatium"));
+    }
+
+    private static List<ResourceLocation> createEvolutiumUpgradeIconList() {
+        return List.of(new ResourceLocation("item/empty_slot_sword"));
     }
 }

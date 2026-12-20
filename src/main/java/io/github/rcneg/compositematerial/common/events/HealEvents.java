@@ -1,16 +1,20 @@
 package io.github.rcneg.compositematerial.common.events;
 
+import io.github.rcneg.compositematerial.common.config.Config;
 import io.github.rcneg.compositematerial.common.helper.EntityHelper;
+import io.github.rcneg.compositematerial.common.init.AttributeRegistry;
 import io.github.rcneg.compositematerial.common.init.ItemRegistry;
 import io.github.rcneg.compositematerial.common.init.PotionEffectRegistry;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHealEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -54,25 +58,25 @@ public class HealEvents {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void addHealingAmount(LivingHealEvent event){
         LivingEntity entity = event.getEntity();
-        if(        entity.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.DUNGEON_HELMET.get())
-                || entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.DUNGEON_CHESTPLATE.get())
-                || entity.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.DUNGEON_LEGGINGS.get())
-                || entity.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.DUNGEON_BOOTS.get()))
-        {
-            int res = 0;
-            if(entity.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.DUNGEON_HELMET.get())){
-                res++;
+        double value = EntityHelper.getAttributeValue(entity, AttributeRegistry.RECOVER_STRENGTH.get());
+        event.setAmount(event.getAmount() * (float)value);
+    }
+
+    @SubscribeEvent
+    public static void onLivingTick(LivingEvent.LivingTickEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (!entity.level().isClientSide()) {
+            if (entity.isAlive() && entity.tickCount % 20 == 0 && entity.getHealth() < entity.getMaxHealth() && entity.getY() > (double)(entity.level().getMinBuildHeight() - 64)) {
+                double value1 = EntityHelper.getAttributeValue(entity, AttributeRegistry.NATURAL_RECOVER.get());
+                if (value1 > 0) {
+                    entity.heal((float)value1);
+                }
+                double value2 = EntityHelper.getAttributeValue(entity, AttributeRegistry.UNDEGENERATABLE_RECOVER.get());
+                if (value2 > 0) {
+                    entity.setHealth(entity.getHealth() + (float)value2);
+                }
             }
-            if(entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.DUNGEON_CHESTPLATE.get())){
-                res++;
-            }
-            if(entity.getItemBySlot(EquipmentSlot.LEGS).is(ItemRegistry.DUNGEON_LEGGINGS.get())){
-                res++;
-            }
-            if(entity.getItemBySlot(EquipmentSlot.FEET).is(ItemRegistry.DUNGEON_BOOTS.get())){
-                res++;
-            }
-            event.setAmount(event.getAmount() * (float)(1.0 + (res * 0.25)));
         }
     }
 }
+

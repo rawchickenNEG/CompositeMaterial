@@ -1,7 +1,37 @@
 Composite Material 1.20.1 Changelog
  - 1.3.1
+    Add potion editing reagent items.
+    Add more totem items.
+    Add Assets License.
+    Add Evolutium Smithing Template.
+    Add Etherite-Perkin Forging.
+    Add Vanitatium armor effect whitelist config.
+    Add Resistance effect and invincible effect config for avoid lengthen invincible effects.
+    Add Random Book.
+    Add recipe for Summon Wand and Allay Wand.
+    Change Sculk Infuser model and texture.
+    Change Vanitatium tools and armors breaking slot logics.
+    Change most of the magic items working way, now is stacking on another item.
+    Change tooltip of magic items.
+    Change Ancient Book max durability and durability consume amount.
+    Change reinforced sword recipes (using Evolutium Smithing Template).
+    Change Etherite armor recipes.
+    Change Template item recipes.
+    Change Dungeon Zombie name.
+    Change Etherite, Primitive and Vanitatium armor attributes.
+    Change Primive Totem damage reducion event from hurt event to damage event (after armor and resistance).
+    Change Totems default CD.
+    Fix Primitive Totem absorb repeat effects.
     Fix Duplilichanted Book result stack size issue.
+    Fix Vanitatium Armors flight ability missing issue.
+    Fix Echoium Armor experience addition config missing issue.
+    Fix Creative Reinforced Book description in EN_US.
+    Fix Vanitatium equiments anvil fix item issue.
+    Fix several config not working issue.
+    Remove unused config.
     Remove reinforced primitive sword client message.
+    Remove special abilities on armors and weapons, using attributes to replace them.
+    Wand items can consume required materials.
  - 1.3.0
     Add new ability for Etherite Anvil.
     Add anvil break items tag for Primitive and Vanitatium gears, item in this tag are always damage anvil block.

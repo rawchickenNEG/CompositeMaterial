@@ -17,50 +17,67 @@ public class TabRegistry {
             .title(Component.translatable("itemGroup.composite_material"))
             .icon(ItemRegistry.AMETHYST_SWORD.get()::getDefaultInstance)
             .displayItems((parameters, output) -> {
-                output.accept(ItemRegistry.ABYSS_FANG.get());
-                output.accept(ItemRegistry.ANCIENT_FIBER.get());
+                output.accept(ItemRegistry.OBSIDIAN_STEEL_INGOT.get());
                 output.accept(ItemRegistry.DUNGEON_STEEL_INGOT.get());
                 output.accept(ItemRegistry.ALLAY_STEEL_INGOT.get());
-                output.accept(ItemRegistry.ETHERITE_INGOT.get());
-                output.accept(ItemRegistry.HEART_OF_THE_DRY.get());
-                output.accept(ItemRegistry.GUARDIAN_ELDER_SPIKE.get());
-                output.accept(ItemRegistry.STRONG_WILL.get());
-                output.accept(ItemRegistry.VOID_WILL.get());
                 output.accept(ItemRegistry.ECHOIUM_INGOT.get());
-                output.accept(ItemRegistry.WARDEN_HAND.get());
-                output.accept(ItemRegistry.OBSIDIAN_STEEL_INGOT.get());
-                output.accept(ItemRegistry.PRISMARINE_ALLOY_INGOT.get());
+                output.accept(ItemRegistry.ETHERITE_INGOT.get());
                 output.accept(ItemRegistry.PERKIN.get());
-                output.accept(ItemRegistry.EVOLUTIUM.get());
                 output.accept(ItemRegistry.PRIMITIVE_TENACITY.get());
                 output.accept(ItemRegistry.VANITATIUM_CRYSTAL.get());
+                output.accept(ItemRegistry.EVOLUTIUM.get());
+
+                output.accept(ItemRegistry.OBSIDIAN_STEEL_NUGGET.get());
                 output.accept(ItemRegistry.DUNGEON_STEEL_NUGGET.get());
                 output.accept(ItemRegistry.ALLAY_STEEL_NUGGET.get());
-                output.accept(ItemRegistry.ETHERITE_NUGGET.get());
                 output.accept(ItemRegistry.ECHOIUM_NUGGET.get());
-                output.accept(ItemRegistry.OBSIDIAN_STEEL_NUGGET.get());
+                output.accept(ItemRegistry.ETHERITE_NUGGET.get());
                 output.accept(ItemRegistry.ETHERITE_UPGRADE_SMITHING_TEMPLATE.get());
                 output.accept(ItemRegistry.PRIMITIVE_UPGRADE_SMITHING_TEMPLATE.get());
                 output.accept(ItemRegistry.VANITATIUM_UPGRADE_SMITHING_TEMPLATE.get());
+                output.accept(ItemRegistry.EVOLUTIUM_SMITHING_TEMPLATE.get());
 
+                output.accept(ItemRegistry.GUARDIAN_ELDER_SPIKE.get());
+                output.accept(ItemRegistry.ABYSS_FANG.get());
+                output.accept(ItemRegistry.WARDEN_HAND.get());
+                output.accept(ItemRegistry.ANCIENT_FIBER.get());
+                output.accept(ItemRegistry.STRONG_WILL.get());
+                output.accept(ItemRegistry.VOID_WILL.get());
+                output.accept(ItemRegistry.PRISMARINE_ALLOY_INGOT.get());
+                output.accept(ItemRegistry.HEART_OF_THE_DRY.get());
+                output.accept(ItemRegistry.ETHERITE_PERKIN_FORGING.get());
+
+                output.accept(ItemRegistry.SEPACHANTED_BOOK.get());
+                output.accept(ItemRegistry.DISENCHANTED_BOOK.get());
+                output.accept(ItemRegistry.PURIFICHANTED_BOOK.get());
+                output.accept(ItemRegistry.DUPLICHANTED_BOOK.get());
+                output.accept(ItemRegistry.REINFORCED_BOOK.get());
+                output.accept(ItemRegistry.CREATIVE_REINFORCED_BOOK.get());
+                output.accept(ItemRegistry.ANCIENT_BOOK.get());
+                output.accept(ItemRegistry.RANDOM_BOOK.get());
+                output.accept(ItemRegistry.ENLIGHTENED_BOOK.get());
+
+                output.accept(ItemRegistry.LENGTHEN_REAGENT.get());
+                output.accept(ItemRegistry.RESOLVE_REAGENT.get());
+                output.accept(ItemRegistry.PURIFY_REAGENT.get());
+                output.accept(ItemRegistry.ABSORPTION_REAGENT.get());
+                output.accept(ItemRegistry.REINFORCED_REAGENT.get());
+                output.accept(ItemRegistry.CREATIVE_REINFORCED_REAGENT.get());
+                output.accept(ItemRegistry.ALCHEMY_BOTTLE.get());
+                output.accept(ItemRegistry.OBLIVION_BOTTLE.get());
+                output.accept(ItemRegistry.PRIMITIVE_NOSTRUM.get());
+
+                output.accept(ItemRegistry.OBSIDIAN_TOTEM.get());
                 output.accept(ItemRegistry.DUNGEON_STEEL_TOTEM.get());
+                output.accept(ItemRegistry.ALLAY_TOTEM.get());
+                output.accept(ItemRegistry.ECHOIUM_TOTEM.get());
                 output.accept(ItemRegistry.ETHERITE_TOTEM.get());
                 output.accept(ItemRegistry.PRIMITIVE_TOTEM.get());
+                output.accept(ItemRegistry.VANITATIUM_TOTEM.get());
                 output.accept(ItemRegistry.ENLIGHTENED_TOTEM.get());
 
                 output.accept(ItemRegistry.SCULK_INFUSER.get());
                 output.accept(ItemRegistry.ETHERITE_ANVIL.get());
-
-                output.accept(ItemRegistry.DISENCHANTED_BOOK.get());
-                output.accept(ItemRegistry.DUPLICHANTED_BOOK.get());
-                output.accept(ItemRegistry.PURIFICHANTED_BOOK.get());
-                output.accept(ItemRegistry.SEPACHANTED_BOOK.get());
-                output.accept(ItemRegistry.REINFORCED_BOOK.get());
-                output.accept(ItemRegistry.CREATIVE_REINFORCED_BOOK.get());
-                output.accept(ItemRegistry.ANCIENT_BOOK.get());
-                output.accept(ItemRegistry.ENLIGHTENED_BOOK.get());
-
-                output.accept(ItemRegistry.PRIMITIVE_NOSTRUM.get());
 
                 output.accept(ItemRegistry.ALLAY_STEEL_HELMET.get());
                 output.accept(ItemRegistry.ALLAY_STEEL_CHESTPLATE.get());

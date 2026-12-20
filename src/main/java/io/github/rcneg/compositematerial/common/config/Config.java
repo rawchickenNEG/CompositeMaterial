@@ -15,6 +15,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -31,10 +32,8 @@ public class Config
     public static ForgeConfigSpec.BooleanValue ALLAY_BREAK_SPEC;
     public static ForgeConfigSpec.BooleanValue ALLAY_ATTACK_DAMAGE;
     public static ForgeConfigSpec.BooleanValue ALLAY_BREAK_DAMAGE;
-    public static ForgeConfigSpec.BooleanValue ALLAY_BREAK_WITH_ENTITY;
     public static ForgeConfigSpec.IntValue ALLAY_BREAK_RANGE;
     public static ForgeConfigSpec.IntValue ALLAY_BREAK_LIMIT;
-    public static ForgeConfigSpec.DoubleValue ALLAY_HEALTH_HEAL;
     public static final String DUNGEON_STEEL = "dungeonSteel";
     public static ForgeConfigSpec.BooleanValue DUNGEON_AXE_SPEC;
     public static ForgeConfigSpec.DoubleValue DUNGEON_AXE_BASE;
@@ -43,9 +42,7 @@ public class Config
     public static ForgeConfigSpec.BooleanValue DUNGEON_SWORD_SPEC;
     public static ForgeConfigSpec.DoubleValue DUNGEON_SWORD_BASE;
     public static ForgeConfigSpec.DoubleValue DUNGEON_SWORD_ENCH;
-    public static ForgeConfigSpec.DoubleValue DUNGEON_SWORD_HEAL;
     public static ForgeConfigSpec.DoubleValue DUNGEON_PICKAXE_HEAL;
-    public static ForgeConfigSpec.DoubleValue DUNGEON_ARMOR_HEAL;
     public static ForgeConfigSpec.DoubleValue DUNGEON_HAMMER_MULTI;
     public static ForgeConfigSpec.BooleanValue DUNGEON_REPLACE_EGG;
     public static final String DISC = "disc";
@@ -59,28 +56,29 @@ public class Config
     public static ForgeConfigSpec.DoubleValue DISC_SHOVEL_RARE;
     public static ForgeConfigSpec.DoubleValue DISC_MACE_MULTI;
     public static final String ECHOIUM = "echoium";
-    public static ForgeConfigSpec.IntValue ECHOIUM_EXTRA_DAMAGE;
-    public static ForgeConfigSpec.IntValue ECHOIUM_EXTRA_EXPERIENCE;
-    public static ForgeConfigSpec.IntValue ECHOIUM_EXTRA_LIMIT;
     public static ForgeConfigSpec.DoubleValue ECHOIUM_ADD_BOOM;
     public static ForgeConfigSpec.BooleanValue ECHOIUM_STOP_SPAWN;
     public static final String ETHERITE = "etherite";
-    public static ForgeConfigSpec.IntValue ETHERITE_EXTRA_DAMAGE;
-    public static ForgeConfigSpec.IntValue ETHERITE_EXTRA_LIMIT;
-    public static ForgeConfigSpec.DoubleValue ETHERITE_HEALTH_HEAL;
     public static ForgeConfigSpec.BooleanValue ETHERITE_FLIGHT;
-    public static final String PRIMITIVE = "primitive";
-    public static ForgeConfigSpec.IntValue PRIMITIVE_EXTRA_DAMAGE;
     public static final String MAGIC_ITEMS = "magicItems";
     public static ForgeConfigSpec.IntValue NUGGET_MAX_REPAIR;
     public static ForgeConfigSpec.IntValue BOOK_MAX_REINFORCE;
     public static ForgeConfigSpec.BooleanValue BOOK_ENCHANT_ANY;
     public static ForgeConfigSpec.BooleanValue BOOK_ENCHANT_EXCEED;
-    public static ForgeConfigSpec.IntValue VANITAS_EXTRA_DAMAGE;
-    public static ForgeConfigSpec.IntValue VANITAS_EXTRA_LIMIT;
+    public static ForgeConfigSpec.IntValue POTION_MAX_REINFORCE;
+    public static ForgeConfigSpec.IntValue POTION_ADD_LENGTHEN;
+    public static ForgeConfigSpec.IntValue POTION_MAX_LENGTHEN;
+    public static final String VANITATIUM = "Vanitatium";
+    public static ForgeConfigSpec.DoubleValue VANITAS_EXTRA_DAMAGE;
+    public static ForgeConfigSpec.DoubleValue VANITAS_DAMAGE_GROWN;
+    public static ForgeConfigSpec.DoubleValue VANITAS_EXTRA_REDUCE;
+    public static ForgeConfigSpec.DoubleValue VANITAS_REDUCE_GROWN;
+
     public static final String MISC = "misc";
     public static ForgeConfigSpec.IntValue DUNGEON_CHANCE;
     public static ForgeConfigSpec.IntValue TOTEM_COOLDOWN;
+    public static ForgeConfigSpec.IntValue TOTEM_COOLDOWN_2;
+    public static ForgeConfigSpec.IntValue TOTEM_XP_COST;
     public static ForgeConfigSpec.IntValue SONIC_DAMAGE;
     public static ForgeConfigSpec.IntValue SONIC_LENGTH;
     public static ForgeConfigSpec.IntValue SONIC_COOLDOWN;
@@ -95,9 +93,11 @@ public class Config
     public static ForgeConfigSpec.IntValue EVOLUTIUM_COST;
     public static ForgeConfigSpec.IntValue TOTEM_PROTECT;
     public static ForgeConfigSpec.IntValue ANVIL_MAX_DAMAGE;
+
     private final static ForgeConfigSpec.ConfigValue<List<? extends String>> TOTEM_EFFECT_BLACKLIST;
-
-
+    private final static ForgeConfigSpec.ConfigValue<List<? extends String>> VANITATIUM_EFFECT_WHITELIST;
+    private final static ForgeConfigSpec.ConfigValue<List<? extends String>> RESISTANCE_EFFECTS;
+    private final static ForgeConfigSpec.ConfigValue<List<? extends String>> INVINCIBLE_EFFECTS;
 
 
     static {
@@ -112,16 +112,12 @@ public class Config
                 .define("allayAttackDamage", true);
         ALLAY_BREAK_DAMAGE = COMMON_BUILDER.comment("If it's true, Allay Steel Tools will consume durability based on the number of blocks.")
                 .define("allayBreakDamage", true);
-        ALLAY_BREAK_WITH_ENTITY = COMMON_BUILDER.comment("If it's true, Allay Steel Tools will be able to break blocks with block entity in range(eg. Chests and Shulker Box).")
-                .define("allayBreakWithEntity", false);
         ALLAY_ATTACK_RANGE = COMMON_BUILDER.comment("Define the max area attack range of Allay Steel Tools.")
                 .defineInRange("allayAttackRange", 14, 0, Double.MAX_VALUE);
         ALLAY_BREAK_RANGE = COMMON_BUILDER.comment("Define the max area break range of Allay Steel Tools.")
                 .defineInRange("allayBreakRange", 14, 0, Integer.MAX_VALUE);
         ALLAY_BREAK_LIMIT = COMMON_BUILDER.comment("Define the max area break amount of Allay Steel Tools.")
                 .defineInRange("allayBreakLimit", 64, 0, Integer.MAX_VALUE);
-        ALLAY_HEALTH_HEAL = COMMON_BUILDER.comment("Define the heal amount in each second when player equipped full set.")
-                .defineInRange("allayHealthHeal", 2, 0, Double.MAX_VALUE);
         COMMON_BUILDER.pop();
 
         COMMON_BUILDER.push(DISC);
@@ -162,23 +158,13 @@ public class Config
                 .defineInRange("dungeonHammerMulti", 3, 0, Double.MAX_VALUE);
         DUNGEON_AXE_HEAL = COMMON_BUILDER.comment("Define the percentage of healing amount of Dungeon Axe.")
                 .defineInRange("dungeonAxeHeal", 50, 0, Double.MAX_VALUE);
-        DUNGEON_SWORD_HEAL = COMMON_BUILDER.comment("Define the percentage of healing amount of Dungeon Sword.")
-                .defineInRange("dungeonSwordHeal", 20, 0, Double.MAX_VALUE);
         DUNGEON_PICKAXE_HEAL = COMMON_BUILDER.comment("Define the healing amount of Dungeon Pickaxe.")
                 .defineInRange("dungeonPickaxeHeal", 2, 0, Double.MAX_VALUE);
-        DUNGEON_ARMOR_HEAL = COMMON_BUILDER.comment("Define the healing amount of Dungeon Armor.")
-                .defineInRange("dungeonArmorHeal", 4, 0, Double.MAX_VALUE);
         DUNGEON_REPLACE_EGG = COMMON_BUILDER.comment("If it's true, Dragon Egg will replace Ender Dragon Spawn Egg when you killed Ender Dragon by Dungeon Steel Sword.")
                 .define("dungeonReplaceEgg", true);
         COMMON_BUILDER.pop();
 
         COMMON_BUILDER.push(ECHOIUM);
-        ECHOIUM_EXTRA_DAMAGE = COMMON_BUILDER.comment("Define the extra damage dealt by Echoium Tools based on the percentage of target's armor value.")
-                .defineInRange("echoiumExtraDamage", 50, 0, Integer.MAX_VALUE);
-        ECHOIUM_EXTRA_EXPERIENCE = COMMON_BUILDER.comment("Define the extra percentage of experience you can get from killing entities for each Echoium armor you wear.")
-                .defineInRange("echoiumExtraDamage", 50, 0, Integer.MAX_VALUE);
-        ECHOIUM_EXTRA_LIMIT = COMMON_BUILDER.comment("Define the max extra damage dealt by Echoium Tools, 0 means no limitation.")
-                .defineInRange("echoiumExtraLimit", 0, 0, Integer.MAX_VALUE);
         ECHOIUM_ADD_BOOM = COMMON_BUILDER.comment("Define the extra percentage of sonic boom damage from you when you equipped full set.")
                 .defineInRange("echoiumSonicBoomAdd", 100, 0, Double.MAX_VALUE);
         ECHOIUM_STOP_SPAWN = COMMON_BUILDER.comment("Define if player can stop Warden spawning when player equipped full set.")
@@ -186,19 +172,22 @@ public class Config
         COMMON_BUILDER.pop();
 
         COMMON_BUILDER.push(ETHERITE);
-        ETHERITE_EXTRA_DAMAGE = COMMON_BUILDER.comment("Define the extra damage dealt by Etherite Tools based on the percentage of target's lost Health.")
-                .defineInRange("etheriteExtraDamage", 15, 0, Integer.MAX_VALUE);
-        ETHERITE_EXTRA_LIMIT = COMMON_BUILDER.comment("Define the max extra damage dealt by Etherite Tools, 0 means no limitation.")
-                .defineInRange("etheriteExtraLimit", 100, 0, Integer.MAX_VALUE);
-        ETHERITE_HEALTH_HEAL = COMMON_BUILDER.comment("Define the heal amount in each second when player equipped full set.")
-                .defineInRange("etheriteHealthHeal", 1, 0, Double.MAX_VALUE);
         ETHERITE_FLIGHT = COMMON_BUILDER.comment("Define if player can get the creative flight ability when player equipped full set.")
                 .define("etheriteFlight", true);
         COMMON_BUILDER.pop();
 
-        COMMON_BUILDER.push(PRIMITIVE);
-        PRIMITIVE_EXTRA_DAMAGE = COMMON_BUILDER.comment("Define the extra damage dealt by Primitive Tools based on the percentage of Source Health.")
-                .defineInRange("primitiveExtraDamage", 30, 0, Integer.MAX_VALUE);
+        COMMON_BUILDER.push(VANITATIUM);
+        VANITATIUM_EFFECT_WHITELIST = COMMON_BUILDER
+                .comment("Define which effects can be accepted by Vanitatium armors and be ignored by Vanitas ability.")
+                .defineListAllowEmpty("VanitatiumEffectWhitelist", List.of("minecraft:night_vision","minecraft:luck"), Config::validateEffectName);
+        VANITAS_EXTRA_DAMAGE = COMMON_BUILDER.comment("Define the extra damage percentage dealt by Tools with Vanitas ability based on the percentage of target's Health.")
+                .defineInRange("vanitasAbilityDamage", 5, 0, Double.MAX_VALUE);
+        VANITAS_DAMAGE_GROWN = COMMON_BUILDER.comment("If target has enchantment or mob effect, each level of effects and enchantments will be multiply by this number, then added to vanitasAbilityDamage")
+                .defineInRange("vanitasDamageGrown", 0.25, 0, Double.MAX_VALUE);
+        VANITAS_EXTRA_REDUCE = COMMON_BUILDER.comment("Define the base damage reduce percentage by Armors with Vanitas ability.")
+                .defineInRange("vanitasAbilityDefense", 30, 0, 100.0);
+        VANITAS_REDUCE_GROWN = COMMON_BUILDER.comment("If attacker has enchantment or mob effect, each level of effects and enchantments will be multiply by this number, then added to vanitasAbilityDefense")
+                .defineInRange("vanitasDefenseGrown", 1, 0, 100.0);
         COMMON_BUILDER.pop();
 
         COMMON_BUILDER.push(MAGIC_ITEMS);
@@ -210,10 +199,33 @@ public class Config
                 .define("bookEnchantAnything", false);
         BOOK_ENCHANT_EXCEED = COMMON_BUILDER.comment("If it's true, Enlightened Book can apply enchantments with exceeded max level.")
                 .define("bookEnchantExceed", true);
-        VANITAS_EXTRA_DAMAGE = COMMON_BUILDER.comment("Define the extra damage dealt by Tools with Vanitas effect based on the percentage of target's Health.")
-                .defineInRange("vanitasEffectDamage", 5, 0, Integer.MAX_VALUE);
-        VANITAS_EXTRA_LIMIT = COMMON_BUILDER.comment("Define the max extra damage dealt by Tools with Vanitas effect, 0 means no limitation.")
-                .defineInRange("vanitasEffectLimit", 100, 0, Integer.MAX_VALUE);
+        POTION_MAX_REINFORCE = COMMON_BUILDER.comment("Define the max effect level which Reinforce Reagent can upgrade.")
+                .defineInRange("potionMaxReinforce", 5, 0, Integer.MAX_VALUE);
+        POTION_ADD_LENGTHEN = COMMON_BUILDER.comment("Define the effect duration add amount which Lengthen Reagent can add (in tick).")
+                .defineInRange("potionLengthenAdd", 600, 0, Integer.MAX_VALUE);
+        POTION_MAX_LENGTHEN = COMMON_BUILDER.comment("Define the max effect duration which Lengthen Reagent can add (in tick).")
+                .defineInRange("potionMaxLengthen", 9600, 0, Integer.MAX_VALUE);
+        RESISTANCE_EFFECTS = COMMON_BUILDER
+                .comment("Define which effects can be considered as resistance effects, resistance effects can not be edited to level 5, if resistance effects have level 5, they will be considered as invincible effects.")
+                .defineListAllowEmpty("ResistanceEffects", List.of(
+                        "minecraft:resistance",
+                        "enigmaticaddons:pure_resistance"
+                ), Config::validateEffectName);
+        INVINCIBLE_EFFECTS = COMMON_BUILDER
+                .comment("Define which effects can be considered as invincible effects, invincible effects can not be absorbed by Primitive Totem and lengthen by Lengthen Reagent.")
+                .defineListAllowEmpty("InvincibleEffects", List.of(
+                        "relicera:iluthias_blessing",
+                        "legendary_monsters:unbreakable",
+                        "irons_spellbooks:abyssal_shroud",
+                        "cataclysm:ghost_form",
+                        "irons_spellbooks:heartstop",
+                        "terramity:phasing",
+                        "terramity:universal_transcendence",
+                        "ltc2:undying_benediction",
+                        "kaleidoscope_grilling:heavy_metal",
+                        "kaleidoscope_grilling:invincible",
+                        "kaleidoscope_end:void_erosion"
+                ), Config::validateEffectName);
         COMMON_BUILDER.pop();
 
         COMMON_BUILDER.push(MISC);
@@ -221,8 +233,12 @@ public class Config
                 .defineInRange("anvilMaxDamage", 40, 0, 100);
         DUNGEON_CHANCE = COMMON_BUILDER.comment("Define the chance of converting Dungeon Steel Ingot.")
                 .defineInRange("dungeonSteelChance", 30, 0, 100);
-        TOTEM_COOLDOWN = COMMON_BUILDER.comment("Define the cool-down of Totem Of Unbreaking (in tick).")
-                .defineInRange("totemCooldown", 1200, 0, Integer.MAX_VALUE);
+        TOTEM_COOLDOWN = COMMON_BUILDER.comment("Define the CD of Totem of Unbreaking (in tick).")
+                .defineInRange("totemCooldown", 600, 0, Integer.MAX_VALUE);
+        TOTEM_COOLDOWN_2 = COMMON_BUILDER.comment("Define the CD of Totem of Infinite Avarice (in tick).")
+                .defineInRange("totemCooldown", 600, 0, Integer.MAX_VALUE);
+        TOTEM_XP_COST = COMMON_BUILDER.comment("Define the stored XP level cost of Deep Dark Echo (Echoium Totem).")
+                .defineInRange("totemXpCost", 10, 0, Integer.MAX_VALUE);
         TOTEM_UNBREAKING = COMMON_BUILDER.comment("If it's false, Totem of Unbreaking will not add Unbreakable tag to item.")
                 .define("totemUnbreaking", true);
         TOTEM_UNDYING = COMMON_BUILDER.comment("If it's false, Totem of Unbreaking will not work like Totem of Undying.")
@@ -253,26 +269,41 @@ public class Config
                 .defineInRange("TotemProtect", 40, 0, 100);
         TOTEM_EFFECT_BLACKLIST = COMMON_BUILDER
                 .comment("Define which effects can not be absorbed by Totem of Blessing")
-                .defineListAllowEmpty("TotemEffectBlacklist", List.of("minecraft:health_boost"), Config::validateEffectName);
+                .defineListAllowEmpty("TotemEffectBlacklist", List.of(
+                        "minecraft:health_boost",
+                        "minecraft:night_vision",
+                        "minecraft:absorption",
+                        "alexscaves:deepsight"
+                ), Config::validateEffectName);
         COMMON_BUILDER.pop();
 
         COMMON_CONFIG = COMMON_BUILDER.build();
     }
 
-    public static List<MobEffect> blacklistEffects;
+    public static List<MobEffect> blacklistEffects, vanitatiumWhitelistEffects, resistanceEffects, invincibleEffects;
 
     private static boolean validateEffectName(final Object obj)
     {
         return obj instanceof final String name && ForgeRegistries.MOB_EFFECTS.containsKey(new ResourceLocation(name));
     }
 
+    private static List<MobEffect> getEffectsByIds(List<? extends String> ids) {
+        return ids.stream()
+                .map(ResourceLocation::tryParse)
+                .filter(Objects::nonNull)
+                .map(ForgeRegistries.MOB_EFFECTS::getValue)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+    }
+
     @SubscribeEvent
     static void onLoad(final ModConfigEvent event)
     {
-        Set<MobEffect> blacklistEffectsByID = TOTEM_EFFECT_BLACKLIST.get().stream()
-                .map(id -> ForgeRegistries.MOB_EFFECTS.getValue(new ResourceLocation(id)))
-                .collect(Collectors.toSet());
-
-        blacklistEffects = BuiltInRegistries.MOB_EFFECT.stream().filter(blacklistEffectsByID::contains).toList();
+        blacklistEffects = getEffectsByIds(TOTEM_EFFECT_BLACKLIST.get());
+        vanitatiumWhitelistEffects = getEffectsByIds(VANITATIUM_EFFECT_WHITELIST.get());
+        resistanceEffects = getEffectsByIds(RESISTANCE_EFFECTS.get());
+        invincibleEffects = getEffectsByIds(INVINCIBLE_EFFECTS.get());
     }
+
 }

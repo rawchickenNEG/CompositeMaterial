@@ -2,6 +2,7 @@ package io.github.rcneg.compositematerial.common.items.echoiumtools;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import io.github.rcneg.compositematerial.common.init.AttributeRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -36,6 +37,7 @@ public class EchoiumSwordReinforced extends SwordItem {
         double addition = getCount(stack) / 2.0f;
         if (slot == EquipmentSlot.MAINHAND) {
             builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(UUID.fromString("14357345-1135-2431-6942-994432469997"), "atk_damage", addition, AttributeModifier.Operation.ADDITION));
+            builder.put(AttributeRegistry.ARMOR_COUNTER.get(), new AttributeModifier(UUID.fromString("e76ff29b-4648-4e17-ba68-684be47f466d"), "Tool modifier", (double)0.5F, AttributeModifier.Operation.ADDITION));
         }
         return builder.build();
     }
