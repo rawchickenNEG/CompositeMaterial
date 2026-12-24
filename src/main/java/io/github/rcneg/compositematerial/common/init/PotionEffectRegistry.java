@@ -5,15 +5,15 @@ import io.github.rcneg.compositematerial.common.mobeffects.*;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraftforge.common.brewing.BrewingRecipe;
 import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
-import net.minecraftforge.common.brewing.VanillaBrewingRecipe;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -27,11 +27,13 @@ public class PotionEffectRegistry {
     public static final RegistryObject<MobEffect> ARMOR_BOOST = MOB_EFFECTS.register("armor_boost", () -> new ArmorBoostEffect(MobEffectCategory.BENEFICIAL, -1461995));
     public static final RegistryObject<MobEffect> ARMOR_REDUCE = MOB_EFFECTS.register("corrosion", () -> new ArmorReduceEffect(MobEffectCategory.HARMFUL, -7698284));
     public static final RegistryObject<MobEffect> HEALTH_REDUCE = MOB_EFFECTS.register("death_curse", () -> new HealthReduceEffect(MobEffectCategory.HARMFUL, -10864832));
-    public static final RegistryObject<MobEffect> ATTACK_BOOST = MOB_EFFECTS.register("primitive_strength", () -> new AttackBoostEffect(MobEffectCategory.BENEFICIAL, -8949931));
+    public static final RegistryObject<MobEffect> ATTACK_BOOST = MOB_EFFECTS.register("primitive_strength", () -> new AddAttributesEffect(MobEffectCategory.BENEFICIAL, -8949931).addAttributeModifier(Attributes.ATTACK_DAMAGE, "7107DE5E-9285-6565-5654-964884443915", 0.2F, AttributeModifier.Operation.MULTIPLY_TOTAL));
     public static final RegistryObject<MobEffect> DISABLE_TELEPORT = MOB_EFFECTS.register("suppression", () -> new NoMilkCureEffect(MobEffectCategory.HARMFUL, -16036542));
     public static final RegistryObject<MobEffect> DEGENERATION = MOB_EFFECTS.register("degeneration", () -> new NoMilkCureEffect(MobEffectCategory.HARMFUL, -14145482));
     public static final RegistryObject<MobEffect> STRONG_WILL = MOB_EFFECTS.register("strong_will", () -> new StrongWillEffect(MobEffectCategory.BENEFICIAL, -1461995));
-    public static final RegistryObject<MobEffect> STRONG_HEALTH_BOOST = MOB_EFFECTS.register("primitive_health_boost", () -> new StrongHealthBoostEffect(MobEffectCategory.BENEFICIAL, -8949931));
+    public static final RegistryObject<MobEffect> STRONG_HEALTH_BOOST = MOB_EFFECTS.register("primitive_health_boost", () -> new AddAttributesEffect(MobEffectCategory.BENEFICIAL, -8949931).addAttributeModifier(Attributes.MAX_HEALTH, "81208415-9285-1316-8762-906702247243", 0.2F, AttributeModifier.Operation.MULTIPLY_TOTAL));
+    public static final RegistryObject<MobEffect> VOIDIFICATION = MOB_EFFECTS.register("voidification", () -> new AddAttributesEffect(MobEffectCategory.BENEFICIAL, 0x600CA9).addAttributeModifier(AttributeRegistry.EVADE_CHANCE.get(), "2c03ce66-db2f-43ff-9383-213995a16dc0", 10F, AttributeModifier.Operation.ADDITION));
+    public static final RegistryObject<MobEffect> UNDYING = MOB_EFFECTS.register("undying", () -> new AddAttributesEffect(MobEffectCategory.BENEFICIAL, 0xA913E1).addAttributeModifier(AttributeRegistry.UNDYING_CHANCE.get(), "a5a7a4bf-a7b1-4519-9da4-157e22c155e3", 20F, AttributeModifier.Operation.ADDITION));
 
     public static final RegistryObject<Potion> ARMOR_POTION = POTION.register("armor", () -> new Potion(new MobEffectInstance(ARMOR_BOOST.get(), 3600)));
     public static final RegistryObject<Potion> LONG_ARMOR_POTION = POTION.register("long_armor", () -> new Potion(new MobEffectInstance(ARMOR_BOOST.get(), 9600)));
@@ -49,6 +51,12 @@ public class PotionEffectRegistry {
     public static final RegistryObject<Potion> LONG_DEGENERATION_POTION = POTION.register("long_degeneration", () -> new Potion(new MobEffectInstance(DEGENERATION.get(), 3600)));
     public static final RegistryObject<Potion> STRONG_WILL_POTION = POTION.register("strong_will", () -> new Potion(new MobEffectInstance(STRONG_WILL.get(), 3600)));
     public static final RegistryObject<Potion> LONG_STRONG_WILL_POTION = POTION.register("long_strong_will", () -> new Potion(new MobEffectInstance(STRONG_WILL.get(), 9600)));
+    public static final RegistryObject<Potion> EVADE_POTION = POTION.register("evade", () -> new Potion(new MobEffectInstance(VOIDIFICATION.get(), 3600)));
+    public static final RegistryObject<Potion> LONG_EVADE_POTION = POTION.register("long_evade", () -> new Potion(new MobEffectInstance(VOIDIFICATION.get(), 9600)));
+    public static final RegistryObject<Potion> STRONG_EVADE_POTION = POTION.register("strong_evade", () -> new Potion(new MobEffectInstance(VOIDIFICATION.get(), 1800, 1)));
+    public static final RegistryObject<Potion> UNDYING_POTION = POTION.register("undying", () -> new Potion(new MobEffectInstance(UNDYING.get(), 3600)));
+    public static final RegistryObject<Potion> LONG_UNDYING_POTION = POTION.register("long_undying", () -> new Potion(new MobEffectInstance(UNDYING.get(), 9600)));
+    public static final RegistryObject<Potion> STRONG_UNDYING_POTION = POTION.register("strong_undying", () -> new Potion(new MobEffectInstance(UNDYING.get(), 1800, 1)));
 
     public static void setup() {
         BrewingRecipeRegistry.addRecipe(new ProperBrewingRecipe(Ingredient.of(createPotion(Potions.AWKWARD)), Ingredient.of(ItemRegistry.OBSIDIAN_STEEL_INGOT.get()), createPotion(ARMOR_POTION.get())));
@@ -74,6 +82,14 @@ public class PotionEffectRegistry {
 
         BrewingRecipeRegistry.addRecipe(new ProperBrewingRecipe(Ingredient.of(createPotion(Potions.AWKWARD)), Ingredient.of(ItemRegistry.STRONG_WILL.get()), createPotion(STRONG_WILL_POTION.get())));
         BrewingRecipeRegistry.addRecipe(new ProperBrewingRecipe(Ingredient.of(createPotion(STRONG_WILL_POTION.get())), Ingredient.of(Items.REDSTONE), createPotion(LONG_STRONG_WILL_POTION.get())));
+
+        BrewingRecipeRegistry.addRecipe(new ProperBrewingRecipe(Ingredient.of(createPotion(Potions.AWKWARD)), Ingredient.of(ItemRegistry.VOID_WILL.get()), createPotion(EVADE_POTION.get())));
+        BrewingRecipeRegistry.addRecipe(new ProperBrewingRecipe(Ingredient.of(createPotion(EVADE_POTION.get())), Ingredient.of(Items.REDSTONE), createPotion(LONG_EVADE_POTION.get())));
+        BrewingRecipeRegistry.addRecipe(new ProperBrewingRecipe(Ingredient.of(createPotion(EVADE_POTION.get())), Ingredient.of(Items.GLOWSTONE_DUST), createPotion(STRONG_EVADE_POTION.get())));
+
+        BrewingRecipeRegistry.addRecipe(new ProperBrewingRecipe(Ingredient.of(createPotion(Potions.AWKWARD)), Ingredient.of(ItemRegistry.VANITATIUM_CRYSTAL.get()), createPotion(UNDYING_POTION.get())));
+        BrewingRecipeRegistry.addRecipe(new ProperBrewingRecipe(Ingredient.of(createPotion(UNDYING_POTION.get())), Ingredient.of(Items.REDSTONE), createPotion(LONG_UNDYING_POTION.get())));
+        BrewingRecipeRegistry.addRecipe(new ProperBrewingRecipe(Ingredient.of(createPotion(UNDYING_POTION.get())), Ingredient.of(Items.GLOWSTONE_DUST), createPotion(STRONG_UNDYING_POTION.get())));
     }
 
     public static ItemStack createPotion(Potion potion) {

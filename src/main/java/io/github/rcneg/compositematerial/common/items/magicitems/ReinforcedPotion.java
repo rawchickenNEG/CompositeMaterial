@@ -42,11 +42,14 @@ public class ReinforcedPotion extends MagicItems {
                 boolean changed = false;
                 for (MobEffectInstance mei : meis) {
                     int amp = mei.getAmplifier();
-                    if (!this.hasLimit){
-                        if(amp <= Config.POTION_MAX_REINFORCE.get() && !Config.resistanceEffects.contains(mei.getEffect()) || amp < 3){
+                    if (this.hasLimit){
+                        if(amp < Config.POTION_MAX_REINFORCE.get() - 1 && !Config.resistanceEffects.contains(mei.getEffect()) || amp < 3){
                             changed = true;
                             amp++;
                         }
+                    }else{
+                        changed = true;
+                        amp++;
                     }
                     newEffects.add(new MobEffectInstance(mei.getEffect(), mei.getDuration(), amp, mei.isAmbient(), mei.isVisible(), mei.showIcon()));
                 }

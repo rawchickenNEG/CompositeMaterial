@@ -68,11 +68,14 @@ public class Config
     public static ForgeConfigSpec.IntValue POTION_MAX_REINFORCE;
     public static ForgeConfigSpec.IntValue POTION_ADD_LENGTHEN;
     public static ForgeConfigSpec.IntValue POTION_MAX_LENGTHEN;
-    public static final String VANITATIUM = "Vanitatium";
+    public static final String VANITATIUM = "vanitatium";
     public static ForgeConfigSpec.DoubleValue VANITAS_EXTRA_DAMAGE;
     public static ForgeConfigSpec.DoubleValue VANITAS_DAMAGE_GROWN;
     public static ForgeConfigSpec.DoubleValue VANITAS_EXTRA_REDUCE;
     public static ForgeConfigSpec.DoubleValue VANITAS_REDUCE_GROWN;
+    public static final String EFFECTS = "effects";
+    public static ForgeConfigSpec.IntValue EVADE_CHANCE;
+    public static ForgeConfigSpec.IntValue UNDYING_CHANCE;
 
     public static final String MISC = "misc";
     public static ForgeConfigSpec.IntValue DUNGEON_CHANCE;
@@ -188,6 +191,15 @@ public class Config
                 .defineInRange("vanitasAbilityDefense", 30, 0, 100.0);
         VANITAS_REDUCE_GROWN = COMMON_BUILDER.comment("If attacker has enchantment or mob effect, each level of effects and enchantments will be multiply by this number, then added to vanitasAbilityDefense")
                 .defineInRange("vanitasDefenseGrown", 1, 0, 100.0);
+        UNDYING_CHANCE = COMMON_BUILDER.comment("Define the max effective Evade Chance value.")
+                .defineInRange("MaxUndyingChance", 90, 0, 100);
+        COMMON_BUILDER.pop();
+
+        COMMON_BUILDER.push(EFFECTS);
+        EVADE_CHANCE = COMMON_BUILDER.comment("Define the max effective Evade Chance value..")
+                .defineInRange("MaxEvadeChance", 90, 0, 100);
+        UNDYING_CHANCE = COMMON_BUILDER.comment("Define the max effective Evade Chance value.")
+                .defineInRange("MaxUndyingChance", 90, 0, 100);
         COMMON_BUILDER.pop();
 
         COMMON_BUILDER.push(MAGIC_ITEMS);

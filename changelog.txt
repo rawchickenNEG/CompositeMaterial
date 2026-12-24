@@ -1,4 +1,15 @@
 Composite Material 1.20.1 Changelog
+
+ - 1.3.3
+    Fix resistance attributes not working issue.
+ - 1.3.2
+    Add new effects and potion items.
+    Add max effective value of Evade Chance and Undying Chance.
+    Add recipe for Creative Reinforced Reagent.
+    Change heal amount after trigger undying or Vanitatium armor ability.
+    Change Creative Reinforced Book recipe.
+    Fix Vanitas message issue when player using enchanted tools or with active effects.
+    Fix Reinforced Potion not working issue.
  - 1.3.1
     Add potion editing reagent items.
     Add more totem items.

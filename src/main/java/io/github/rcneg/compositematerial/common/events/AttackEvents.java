@@ -200,17 +200,20 @@ public class AttackEvents {
             //伤害规避
             if(!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)){
                 double value = EntityHelper.getAttributeValue(entity, AttributeRegistry.EVADE_CHANCE.get());
+                value = Math.min(value, Config.EVADE_CHANCE.get());
                 if(entity.getRandom().nextFloat() < value * 0.01F){
                     level.playSound((Player)null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, entity.getSoundSource(), 0.5F, entity.getVoicePitch());
                     event.setCanceled(true);
                 }
                 if(EntityHelper.isVanitasActive(entity)){
+                    boolean hasVanitasArmor = false;
                     float i = 1.0F;
                     for(EquipmentSlot slot : EquipmentSlot.values()){
                         if(!slot.isArmor()) continue;
                         ItemStack armor = entity.getItemBySlot(slot);
                         CompoundTag tag = armor.getTag();
                         if(tag != null && tag.contains("CMVanitas")){
+                            hasVanitasArmor = true;
                             float reducedP = (float)(100 - Config.VANITAS_EXTRA_REDUCE.get());
                             if(event.getSource().getEntity() instanceof LivingEntity source){
                                 float magicLevel = EntityHelper.getTotalMagicLevel(source);
@@ -220,7 +223,7 @@ public class AttackEvents {
                         }
                     }
                     event.setAmount(event.getAmount() * i);
-                    if (event.getSource().getEntity() instanceof Player player && !EntityHelper.isVanitasActive(player)){
+                    if (event.getSource().getEntity() instanceof Player player && !EntityHelper.isVanitasActive(player) && hasVanitasArmor){
                         player.displayClientMessage(Component.translatable("message.composite_material.vanitas_2"), true);
                     }
                 }
@@ -422,7 +425,7 @@ public class AttackEvents {
             double z = entity.getZ();
 
             event.setCanceled(true);
-            entity.setHealth(1.0F);
+            entity.setHealth(8.0F);
             entity.fallDistance = 0.0F;
             EntityHelper.randomTeleport(level, entity);
             level.explode(entity, x, y, z, 6.0F, Level.ExplosionInteraction.NONE);
@@ -440,6 +443,7 @@ public class AttackEvents {
         if (level.isClientSide()) return;
         if(!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)){
             double value = EntityHelper.getAttributeValue(entity, AttributeRegistry.UNDYING_CHANCE.get());
+            value = Math.min(value, Config.UNDYING_CHANCE.get());
             if(entity.getRandom().nextFloat() < value * 0.01F){
                 level.playSound((Player)null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.TOTEM_USE, entity.getSoundSource(), 1F, 1F);
                 if (level instanceof ServerLevel serverLevel) {
@@ -449,7 +453,7 @@ public class AttackEvents {
                             100, 0.0D, 0.0D, 0.0D, 1.0D
                     );
                 }
-                entity.setHealth(1.0F);
+                entity.setHealth(8.0F);
                 event.setCanceled(true);
             }
         }

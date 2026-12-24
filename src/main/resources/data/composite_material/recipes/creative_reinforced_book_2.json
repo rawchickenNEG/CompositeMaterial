@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "3": {
+      "item": "composite_material:etherite_block"
+    },
+    "2": {
+      "item": "composite_material:reinforced_book"
+    },
+    "1": {
+      "item": "composite_material:vanitatium_block"
+    }
+  },
+  "pattern": [
+    "131",
+    "323",
+    "131"
+  ],
+  "result": {
+    "item": "composite_material:creative_reinforced_book"
+  }
+}

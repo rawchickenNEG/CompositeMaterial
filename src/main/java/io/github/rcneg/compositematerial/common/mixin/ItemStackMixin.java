@@ -90,8 +90,9 @@ public abstract class ItemStackMixin {
             player.broadcastBreakEvent(slot);
         }
         CompoundTag tag = player.getPersistentData();
-
-        tag.putInt("CMVanitatiumConsumedCount", tag.getInt("CMVanitatiumConsumedCount") + 1);
+        if(tag.contains("CMVanitatiumConsumedCount")){
+            tag.putInt("CMVanitatiumConsumedCount", tag.getInt("CMVanitatiumConsumedCount") + 1);
+        }
         player.getInventory().setChanged();
         player.inventoryMenu.broadcastChanges();
 

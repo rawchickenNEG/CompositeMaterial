@@ -16,25 +16,25 @@ public class AttributeRegistry {
             ATTRIBUTES.register("magic_resistance", () ->
                     new RangedAttribute(
                             "attribute.composite_material.magic_resistance",
-                            1.0D, -1024.0D, 1.0D
+                            1.0D, -1024.0D, 2.0D
                     ).setSyncable(true));
     public static final RegistryObject<Attribute> EXPLOSION_RESISTANCE =
             ATTRIBUTES.register("explosion_resistance", () ->
                     new RangedAttribute(
                             "attribute.composite_material.explosion_resistance",
-                            1.0D, -1024.0D, 1.0D
+                            1.0D, -1024.0D, 2.0D
                     ).setSyncable(true));
     public static final RegistryObject<Attribute> PROJECTILE_RESISTANCE =
             ATTRIBUTES.register("projectile_resistance", () ->
                     new RangedAttribute(
                             "attribute.composite_material.projectile_resistance",
-                            1.0D, -1024.0D, 1.0D
+                            1.0D, -1024.0D, 2.0D
                     ).setSyncable(true));
     public static final RegistryObject<Attribute> MELEE_RESISTANCE =
             ATTRIBUTES.register("melee_resistance", () ->
                     new RangedAttribute(
                             "attribute.composite_material.melee_resistance",
-                            1.0D, -1024.0D, 1.0D
+                            1.0D, -1024.0D, 2.0D
                     ).setSyncable(true));
     public static final RegistryObject<Attribute> RECOVER_STRENGTH =
             ATTRIBUTES.register("recover_strength", () ->
