@@ -199,12 +199,6 @@ public class AttackEvents {
             }
             //伤害规避
             if(!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)){
-                double value = EntityHelper.getAttributeValue(entity, AttributeRegistry.EVADE_CHANCE.get());
-                value = Math.min(value, Config.EVADE_CHANCE.get());
-                if(entity.getRandom().nextFloat() < value * 0.01F){
-                    level.playSound((Player)null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, entity.getSoundSource(), 0.5F, entity.getVoicePitch());
-                    event.setCanceled(true);
-                }
                 if(EntityHelper.isVanitasActive(entity)){
                     boolean hasVanitasArmor = false;
                     float i = 1.0F;

@@ -2,6 +2,7 @@ package io.github.rcneg.compositematerial.common.events;
 
 import io.github.rcneg.compositematerial.common.config.Config;
 import io.github.rcneg.compositematerial.common.helper.EntityHelper;
+import io.github.rcneg.compositematerial.common.init.AttributeRegistry;
 import io.github.rcneg.compositematerial.common.init.ItemRegistry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
@@ -34,6 +35,15 @@ public class HurtEvents {
         Entity source = event.getSource().getEntity();
         ItemStack mainStack = entity.getItemBySlot(EquipmentSlot.MAINHAND);
         ItemStack offStack = entity.getItemBySlot(EquipmentSlot.OFFHAND);
+        //伤害规避
+        if(!event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)){
+            double value = EntityHelper.getAttributeValue(entity, AttributeRegistry.EVADE_CHANCE.get());
+            value = Math.min(value, Config.EVADE_CHANCE.get());
+            if(entity.getRandom().nextFloat() < value * 0.01F){
+                level.playSound((Player)null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ENDERMAN_TELEPORT, entity.getSoundSource(), 0.5F, entity.getVoicePitch());
+                event.setCanceled(true);
+            }
+        }
         //回响套免疫火焰
         if(        entity.getItemBySlot(EquipmentSlot.HEAD).is(ItemRegistry.ECHOIUM_HELMET.get())
                 || entity.getItemBySlot(EquipmentSlot.CHEST).is(ItemRegistry.ECHOIUM_CHESTPLATE.get())

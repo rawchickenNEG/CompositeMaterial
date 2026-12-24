@@ -191,14 +191,12 @@ public class Config
                 .defineInRange("vanitasAbilityDefense", 30, 0, 100.0);
         VANITAS_REDUCE_GROWN = COMMON_BUILDER.comment("If attacker has enchantment or mob effect, each level of effects and enchantments will be multiply by this number, then added to vanitasAbilityDefense")
                 .defineInRange("vanitasDefenseGrown", 1, 0, 100.0);
-        UNDYING_CHANCE = COMMON_BUILDER.comment("Define the max effective Evade Chance value.")
-                .defineInRange("MaxUndyingChance", 90, 0, 100);
         COMMON_BUILDER.pop();
 
         COMMON_BUILDER.push(EFFECTS);
         EVADE_CHANCE = COMMON_BUILDER.comment("Define the max effective Evade Chance value..")
                 .defineInRange("MaxEvadeChance", 90, 0, 100);
-        UNDYING_CHANCE = COMMON_BUILDER.comment("Define the max effective Evade Chance value.")
+        UNDYING_CHANCE = COMMON_BUILDER.comment("Define the max effective Undying Chance value.")
                 .defineInRange("MaxUndyingChance", 90, 0, 100);
         COMMON_BUILDER.pop();
 
